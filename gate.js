@@ -42,8 +42,12 @@ window.LICENSE = (function () {
     var l = lic();
     var b = $('#licBadge');
     if (b) {
-      if (l && l.name) { b.textContent = 'نسخة لـ ' + l.name; b.classList.remove('hidden'); }
-      else { b.textContent = ''; b.classList.add('hidden'); }
+      if (l && l.name) {
+        b.setAttribute('data-name', l.name);
+        b.textContent = (window.I18N && window.I18N.isEN ? window.I18N.isEN() : false) ? 'Licensed to ' + l.name : 'نسخة لـ ' + l.name;
+        b.classList.remove('hidden');
+      }
+      else { b.textContent = ''; b.removeAttribute('data-name'); b.classList.add('hidden'); }
     }
     var t = $('#introLic');
     if (t) {
