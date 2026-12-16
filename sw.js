@@ -1,4 +1,4 @@
-var CACHE = "se3rati-v10";
+var CACHE = "se3rati-v11";
 var ASSETS = ['./', 'index.html', 'app.js', 'i18n.js', 'academy-data.js', 'store.js', 'gate.js', 'guide.js', 'foods.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', function (e) {
   self.skipWaiting();

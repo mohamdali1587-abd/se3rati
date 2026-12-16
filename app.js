@@ -43,7 +43,10 @@
     } catch (e) { }
     return { profile: null, target: null, log: {}, recents: [] };
   }
-  function save() { try { localStorage.setItem(storeKey(), JSON.stringify(S)); } catch (e) { } }
+  function save() {
+    try { localStorage.setItem(storeKey(), JSON.stringify(S)); } catch (e) { }
+    try { if (window.STORE && window.STORE.pushApp) window.STORE.pushApp(S, todayKey()); } catch (e) { }
+  }
 
   function items() { var k = todayKey(); if (!S.log[k]) S.log[k] = []; return S.log[k]; }
   function target() { return S.target || DEFAULT_TARGET; }
@@ -481,6 +484,7 @@
     if (name === 'add') renderResults();
     if (name === 'guide' && window.GUIDE) window.GUIDE.show();
     if (name === 'progress') renderProgress();
+    if (name === 'pricing') window.scrollTo(0, 0);
   }
   window.__se3ratiTab = setTab;
 
@@ -583,9 +587,16 @@
   function closeAuth() {
     var a = $('#auth'); if (a) a.classList.remove('on');
   }
+  function paintAccount() {
+    var row = $('#accRow'), em = $('#accEmail');
+    var u = window.STORE ? window.STORE.current() : null;
+    if (!row) return;
+    row.classList.toggle('on', !!u);
+    if (em) em.textContent = u ? (u.email || '') : '—';
+  }
   function afterAuth() {
     S = load();
-    fillProfile(); renderToday(); renderResults(); renderHome(); renderProgress();
+    fillProfile(); renderToday(); renderResults(); renderHome(); renderProgress(); paintAccount();
   }
   function maybeAuth() {
     if (!window.STORE || window.STORE.current()) return;
@@ -601,11 +612,20 @@
     $('#authUp').addEventListener('click', function () { setAuthMode('up'); });
     $('#authBtn').addEventListener('click', function () {
       var e = $('#authEmail').value, p = $('#authPass').value, n = $('#authName').value;
-      var r = authMode === 'up' ? window.STORE.signUp(e, p, n) : window.STORE.signIn(e, p);
-      if (!r.ok) { authErr(T('auth.e.' + r.error)); return; }
-      try { localStorage.removeItem('se3rati.authskip.v1'); } catch (x) { }
-      authErr(''); closeAuth(); afterAuth();
-      toast(T('auth.hi') + ' ' + (r.user.name || ''));
+      var btn = $('#authBtn'), lbl = btn.textContent;
+      btn.disabled = true; btn.textContent = '…'; authErr('');
+      var call = authMode === 'up' ? window.STORE.signUp(e, p, n) : window.STORE.signIn(e, p);
+      Promise.resolve(call).then(function (r) {
+        btn.disabled = false; btn.textContent = lbl;
+        if (!r || !r.ok) { authErr(T('auth.e.' + ((r && r.error) || 'generic'))); return; }
+        try { localStorage.removeItem('se3rati.authskip.v1'); } catch (x) { }
+        authErr(''); closeAuth(); afterAuth();
+        toast(T('auth.hi') + ' ' + ((r.user && r.user.name) || ''));
+      });
+    });
+    var out = $('#accOut');
+    if (out) out.addEventListener('click', function () {
+      Promise.resolve(window.STORE.signOut()).then(function () { afterAuth(); maybeAuth(); });
     });
     $('#authSkip').addEventListener('click', function () {
       try { localStorage.setItem('se3rati.authskip.v1', '1'); } catch (x) { }
@@ -634,6 +654,16 @@
     });
     var main2 = $('main');
     if (main2) main2.addEventListener('click', function (ev) {
+      var pl = ev.target.closest('[data-plan]');
+      if (pl) {
+        var plan = pl.dataset.plan;
+        var names = { founders: [T('price.founders.name'), '399'], basic: [T('price.basic.name'), '799'], pro: [T('price.pro.name'), '1,499'] };
+        var n = names[plan] || ['', ''];
+        var msg = T('price.wa') + ' ' + n[0] + ' ' + T('price.wa2') + ' ' + n[1] + ' ' + T('price.wa3') + ' ';
+        var num = (window.LICENSE && window.LICENSE.whatsapp) || '201026666802';
+        window.open('https://wa.me/' + num + '?text=' + encodeURIComponent(msg), '_blank');
+        return;
+      }
       var g = ev.target.closest('[data-go]');
       if (g) setTab(g.dataset.go);
     });
@@ -847,6 +877,13 @@
     }
 
     wireAuth();
+
+    /* استرجاع الجلسة من Supabase */
+    if (window.STORE && window.STORE.ready) {
+      Promise.resolve(window.STORE.ready()).then(function (u) {
+        if (u) { afterAuth(); closeAuth(); }
+      });
+    }
 
     /* كود الدخول والترخيص */
     if (window.LICENSE) window.LICENSE.init();
