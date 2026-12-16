@@ -1,5 +1,5 @@
-var CACHE = 'se3rati-v9';
-var ASSETS = ['./', 'index.html', 'app.js', 'i18n.js', 'academy-data.js', 'gate.js', 'guide.js', 'foods.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+var CACHE = "se3rati-v10";
+var ASSETS = ['./', 'index.html', 'app.js', 'i18n.js', 'academy-data.js', 'store.js', 'gate.js', 'guide.js', 'foods.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', function (e) {
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ASSETS); }).catch(function () { }));

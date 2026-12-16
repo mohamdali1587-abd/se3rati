@@ -451,6 +451,26 @@ html[dir="ltr"] .acard .go svg,html[dir="ltr"] .tcard .ar svg{transform:scaleX(-
   .acad{grid-template-columns:repeat(3,1fr)}
 }
 
+
+/* ---------- auth + progress ---------- */
+.authtabs{display:flex;gap:6px;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:4px;margin:4px 0 12px}
+.authtabs button{flex:1;background:none;border:0;color:var(--mut);font-family:inherit;font-size:13.5px;padding:10px;border-radius:11px;cursor:pointer}
+.authtabs button.on{background:var(--red);color:#fff;font-weight:700}
+.chart{position:relative;height:168px;margin-top:12px}
+.chart svg{width:100%;height:100%;display:block;overflow:visible}
+.chhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px;font-weight:700}
+.chd{font-size:12px;color:var(--mut);font-weight:400}
+.chd.up{color:#FF9EA1}.chd.down{color:#7BE0A8}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.prlist{margin-top:4px}
+.prrow{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;font-size:13.5px}
+.prrow .n{font-weight:800;font-size:15px}
+.prrow .n small{font-weight:400;font-size:11px;color:var(--mut);margin-inline-start:2px}
+.prrow .nt{color:var(--mut);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prrow .dt{color:var(--mut);font-size:11.5px;margin-inline-start:auto;white-space:nowrap}
+.prrow button{background:none;border:0;color:#FF8A8E;font-size:11.5px;font-family:inherit;cursor:pointer;padding:0 2px}
+.backchip{display:inline-flex;align-items:center;gap:6px;background:var(--card2);border:1px solid var(--line);color:var(--mut);border-radius:99px;padding:7px 13px;font-family:inherit;font-size:12.5px;cursor:pointer;margin-bottom:14px}
+.backchip svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </head>
 <body>
@@ -597,6 +617,7 @@ html[dir="ltr"] .acard .go svg,html[dir="ltr"] .tcard .ar svg{transform:scaleX(-
 
   <!-- ============ ضيف ============ -->
   <section id="view-add" class="hidden narrow">
+    <button class="backchip" data-go="home"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg><span data-i18n="common.back">رجوع</span></button>
     <h1 data-i18n="add.title">ضيف أكل</h1>
     <div class="searchbox">
       <input id="q" type="search" data-i18n-ph="add.search" placeholder="دوّر: فول، فراخ، رز، بيض…" autocomplete="off">
@@ -656,6 +677,30 @@ html[dir="ltr"] .acard .go svg,html[dir="ltr"] .tcard .ar svg{transform:scaleX(-
     </div>
   </section>
 
+  <!-- ============ التقدم ============ -->
+  <section id="view-progress" class="hidden narrow">
+    <h1 data-i18n="prog.title">متابعة التقدم</h1>
+    <p class="sub" data-i18n="prog.sub">سجّل وزنك ومحيط وسطك مرة في الأسبوع، وشوف الاتجاه على المدى الطويل. الرقم اللي بيتحرك ببطء وثبات هو اللي بيفرق.</p>
+    <div class="card">
+      <div class="row2">
+        <div class="field"><label data-i18n="prog.weight">الوزن (كجم)</label><input id="prW" type="number" inputmode="decimal" step="0.1" min="20" max="400" placeholder="88"></div>
+        <div class="field"><label data-i18n="prog.waist">محيط الوسط (سم)</label><input id="prWa" type="number" inputmode="decimal" step="0.5" min="40" max="200" placeholder="95"></div>
+      </div>
+      <div class="field"><label data-i18n="prog.date">التاريخ</label><input id="prDay" type="date"></div>
+      <div class="field"><label data-i18n="prog.note">ملاحظة (اختياري)</label><input id="prNote" type="text" maxlength="120" data-i18n-ph="prog.notePh" placeholder="طاقة أحسن، نوم قليل، التزام ضعيف…"></div>
+      <button class="primary" id="prSave" data-i18n="prog.save">سجّل القراءة</button>
+    </div>
+    <div class="card">
+      <div class="chhead"><span data-i18n="prog.weight">الوزن (كجم)</span><span id="prWD" class="chd"></span></div>
+      <div class="chart" id="chartW"></div>
+    </div>
+    <div class="card">
+      <div class="chhead"><span data-i18n="prog.waist">محيط الوسط (سم)</span><span id="prWaD" class="chd"></span></div>
+      <div class="chart" id="chartWa"></div>
+    </div>
+    <div id="prList" class="prlist"></div>
+  </section>
+
   <!-- ============ الدليل ============ -->
   <section id="view-guide" class="hidden narrow">
     <div id="guideList"></div>
@@ -675,8 +720,8 @@ html[dir="ltr"] .acard .go svg,html[dir="ltr"] .tcard .ar svg{transform:scaleX(-
       <svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span data-i18n="tab.home">الرئيسية</span></button>
     <button data-tab="today">
       <svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="16" rx="3"/><path d="M8 3v3M16 3v3M3.5 10h17"/></svg><span data-i18n="tab.today">اليوم</span></button>
-    <button data-tab="add">
-      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span data-i18n="tab.add">ضيف</span></button>
+    <button data-tab="progress">
+      <svg viewBox="0 0 24 24"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M7.5 15l3.5-4 3 2.5 4.5-6"/></svg><span data-i18n="tab.progress">التقدم</span></button>
     <button data-tab="calc">
       <svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M16 12h.01M8 16h2M12 16h2M16 16h.01"/></svg><span data-i18n="tab.calc">حسابي</span></button>
     <button data-tab="guide">
@@ -721,6 +766,22 @@ html[dir="ltr"] .acard .go svg,html[dir="ltr"] .tcard .ar svg{transform:scaleX(-
   </div>
 </div>
 
+<div class="gate" id="auth">
+  <div class="ibox">
+    <div class="glogo"><i></i></div>
+    <h2 data-i18n="auth.title">حسابك في سعراتي</h2>
+    <p class="isub" data-i18n="auth.sub">سجّل دخولك عشان يومك وأرقامك وتقدمك يفضلوا محفوظين ليك، وتكمل من أي جهاز.</p>
+    <div class="authtabs"><button id="authIn" class="on" data-i18n="auth.signin">دخول</button><button id="authUp" data-i18n="auth.signup">حساب جديد</button></div>
+    <div class="gateerr" id="authErr"></div>
+    <input id="authName" type="text" autocomplete="name" class="hidden" data-i18n-ph="auth.name" placeholder="اسمك">
+    <input id="authEmail" type="email" autocomplete="email" dir="ltr" placeholder="you@example.com">
+    <input id="authPass" type="password" autocomplete="current-password" dir="ltr" data-i18n-ph="auth.pass" placeholder="كلمة السر (٦ حروف على الأقل)">
+    <button class="primary" id="authBtn" data-i18n="auth.signin">دخول</button>
+    <button class="linkbtn" id="authSkip" data-i18n="auth.skip">كمّل من غير حساب</button>
+    <p class="ghelp" data-i18n="auth.note">بياناتك محفوظة على الجهاز ده في النسخة الحالية، والحساب على السيرفر هيتفعّل قريب.</p>
+  </div>
+</div>
+
 <div class="sheet" id="sheet">
   <div class="box">
     <div class="grab"></div>
@@ -746,6 +807,7 @@ html[dir="ltr"] .acard .go svg,html[dir="ltr"] .tcard .ar svg{transform:scaleX(-
 <div class="toast" id="toast"></div>
 
 <script src="foods.js"></script>
+<script src="store.js"></script>
 <script src="i18n.js"></script>
 <script src="academy-data.js"></script>
 <script src="gate.js"></script>

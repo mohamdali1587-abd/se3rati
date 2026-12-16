@@ -24,10 +24,14 @@
   }
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 
+  function storeKey() {
+    var u = window.STORE ? window.STORE.current() : null;
+    return u ? 'se3rati.u.' + u.id + '.app.v1' : KEY;
+  }
   var S = load();
   function load() {
     try {
-      var raw = JSON.parse(localStorage.getItem(KEY));
+      var raw = JSON.parse(localStorage.getItem(storeKey()));
       if (raw && typeof raw === 'object') {
         return {
           profile: raw.profile || null,
@@ -39,7 +43,7 @@
     } catch (e) { }
     return { profile: null, target: null, log: {}, recents: [] };
   }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
+  function save() { try { localStorage.setItem(storeKey(), JSON.stringify(S)); } catch (e) { } }
 
   function items() { var k = todayKey(); if (!S.log[k]) S.log[k] = []; return S.log[k]; }
   function target() { return S.target || DEFAULT_TARGET; }
@@ -476,6 +480,7 @@
     if (name === 'calc') renderCalc();
     if (name === 'add') renderResults();
     if (name === 'guide' && window.GUIDE) window.GUIDE.show();
+    if (name === 'progress') renderProgress();
   }
   window.__se3ratiTab = setTab;
 
@@ -486,6 +491,152 @@
     el.innerHTML = isEN()
       ? EN_DAYS[d.getDay()].slice(0, 3) + ' <span class="num">' + d.getDate() + '</span> ' + EN_MON[d.getMonth()].slice(0, 3)
       : AR_DAYS[d.getDay()] + ' <span class="num">' + d.getDate() + '</span> ' + AR_MON[d.getMonth()];
+  }
+
+
+  /* ---------- متابعة التقدم ---------- */
+  function pday(d) {
+    var x = new Date(d + 'T00:00:00');
+    if (isNaN(x.getTime())) return d;
+    return (isEN() ? (x.getDate() + ' ' + EN_MON[x.getMonth()].slice(0, 3)) : (x.getDate() + ' ' + AR_MON[x.getMonth()]));
+  }
+  function drawChart(el, pts, empty) {
+    if (!el) return;
+    if (!pts.length) { el.innerHTML = '<div class="empty" style="padding:26px 8px;text-align:center;color:var(--mut);font-size:12.5px">' + T('prog.empty') + '</div>'; return; }
+    var W = 320, H = 168, pl = 30, pr = 10, pt = 14, pb = 24;
+    var vals = pts.map(function (p) { return p.v; });
+    var mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals);
+    if (mx - mn < 0.8) { mx = mx + 0.4; mn = mn - 0.4; }
+    var pad = (mx - mn) * 0.18; mn -= pad; mx += pad;
+    var n = pts.length;
+    function X(i) { return n === 1 ? (pl + (W - pl - pr) / 2) : pl + i * (W - pl - pr) / (n - 1); }
+    function Y(v) { return pt + (mx - v) * (H - pt - pb) / (mx - mn); }
+    var g = '', i;
+    for (i = 0; i < 3; i++) {
+      var yv = mn + (mx - mn) * (i / 2), yy = Y(yv);
+      g += '<line x1="' + pl + '" y1="' + yy.toFixed(1) + '" x2="' + (W - pr) + '" y2="' + yy.toFixed(1) + '" stroke="rgba(255,255,255,.07)" stroke-width="1"/>';
+      g += '<text x="' + (pl - 6) + '" y="' + (yy + 3.5).toFixed(1) + '" text-anchor="end" font-size="9" fill="#8A8A93" direction="ltr">' + (Math.round(yv * 10) / 10) + '</text>';
+    }
+    var line = '', area = '', dots = '';
+    pts.forEach(function (p, k) {
+      var x = X(k), y = Y(p.v);
+      line += (k ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1) + ' ';
+      dots += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (k === n - 1 ? 4 : 3) + '" fill="' + (k === n - 1 ? '#DB2126' : '#0B0B0C') + '" stroke="#DB2126" stroke-width="2"/>';
+      if (k === n - 1) dots += '<text x="' + x.toFixed(1) + '" y="' + (y - 9).toFixed(1) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#F2F2F3" direction="ltr">' + p.v + '</text>';
+    });
+    area = line + 'L' + X(n - 1).toFixed(1) + ' ' + (H - pb) + ' L' + X(0).toFixed(1) + ' ' + (H - pb) + ' Z';
+    var lx = '<text x="' + pl + '" y="' + (H - 6) + '" font-size="9.5" fill="#8A8A93">' + pday(pts[0].d) + '</text>';
+    if (n > 1) lx += '<text x="' + (W - pr) + '" y="' + (H - 6) + '" text-anchor="end" font-size="9.5" fill="#8A8A93">' + pday(pts[n - 1].d) + '</text>';
+    el.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img">' +
+      '<defs><linearGradient id="gg' + (el.id || '') + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(219,33,38,.28)"/><stop offset="1" stop-color="rgba(219,33,38,0)"/></linearGradient></defs>' +
+      g + '<path d="' + area + '" fill="url(#gg' + (el.id || '') + ')"/>' +
+      '<path d="' + line + '" fill="none" stroke="#DB2126" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>' +
+      dots + lx + '</svg>';
+  }
+  function deltaText(pts, unit) {
+    if (pts.length < 2) return { txt: '', cls: '' };
+    var d = pts[pts.length - 1].v - pts[0].v;
+    if (Math.abs(d) < 0.05) return { txt: '±0 ' + unit, cls: '' };
+    return { txt: (d > 0 ? '+' : '') + (Math.round(d * 10) / 10) + ' ' + unit, cls: d > 0 ? 'up' : 'down' };
+  }
+  function renderProgress() {
+    var list = window.STORE ? window.STORE.progressList() : [];
+    var w = list.filter(function (e) { return e.w > 0; }).map(function (e) { return { d: e.day, v: e.w }; });
+    var wa = list.filter(function (e) { return e.wa > 0; }).map(function (e) { return { d: e.day, v: e.wa }; });
+    drawChart($('#chartW'), w);
+    drawChart($('#chartWa'), wa);
+    var dW = deltaText(w, isEN() ? 'kg' : 'كجم'), dWa = deltaText(wa, isEN() ? 'cm' : 'سم');
+    if ($('#prWD')) { $('#prWD').textContent = dW.txt; $('#prWD').className = 'chd ' + dW.cls; }
+    if ($('#prWaD')) { $('#prWaD').textContent = dWa.txt; $('#prWaD').className = 'chd ' + dWa.cls; }
+    if ($('#prDay') && !$('#prDay').value) $('#prDay').value = todayKey();
+    var el = $('#prList');
+    if (!el) return;
+    el.innerHTML = list.slice().reverse().map(function (e) {
+      var parts = [];
+      if (e.w) parts.push('<span class="n"><span class="num">' + e.w + '</span><small>' + (isEN() ? 'kg' : 'كجم') + '</small></span>');
+      if (e.wa) parts.push('<span class="n"><span class="num">' + e.wa + '</span><small>' + (isEN() ? 'cm' : 'سم') + '</small></span>');
+      return '<div class="prrow">' + parts.join('') +
+        '<span class="nt">' + (e.note ? String(e.note).replace(/[<>&]/g, '') : '') + '</span>' +
+        '<span class="dt">' + pday(e.day) + '</span>' +
+        '<button data-pdel="' + e.day + '">' + T('prog.del') + '</button></div>';
+    }).join('');
+  }
+
+  /* ---------- الحساب ---------- */
+  var authMode = 'in';
+  function authErr(msg) {
+    var e = $('#authErr');
+    if (!e) return;
+    e.textContent = msg || '';
+    e.classList.toggle('on', !!msg);
+  }
+  function setAuthMode(m) {
+    authMode = m;
+    if (!$('#authIn')) return;
+    $('#authIn').classList.toggle('on', m === 'in');
+    $('#authUp').classList.toggle('on', m === 'up');
+    $('#authName').classList.toggle('hidden', m !== 'up');
+    $('#authBtn').textContent = T(m === 'up' ? 'auth.signup' : 'auth.signin');
+    $('#authPass').setAttribute('autocomplete', m === 'up' ? 'new-password' : 'current-password');
+    authErr('');
+  }
+  function closeAuth() {
+    var a = $('#auth'); if (a) a.classList.remove('on');
+  }
+  function afterAuth() {
+    S = load();
+    fillProfile(); renderToday(); renderResults(); renderHome(); renderProgress();
+  }
+  function maybeAuth() {
+    if (!window.STORE || window.STORE.current()) return;
+    var skip = false;
+    try { skip = localStorage.getItem('se3rati.authskip.v1') === '1'; } catch (e) { }
+    if (skip) return;
+    var a = $('#auth');
+    if (a) { a.classList.add('on'); setAuthMode('in'); }
+  }
+  function wireAuth() {
+    if (!$('#auth')) return;
+    $('#authIn').addEventListener('click', function () { setAuthMode('in'); });
+    $('#authUp').addEventListener('click', function () { setAuthMode('up'); });
+    $('#authBtn').addEventListener('click', function () {
+      var e = $('#authEmail').value, p = $('#authPass').value, n = $('#authName').value;
+      var r = authMode === 'up' ? window.STORE.signUp(e, p, n) : window.STORE.signIn(e, p);
+      if (!r.ok) { authErr(T('auth.e.' + r.error)); return; }
+      try { localStorage.removeItem('se3rati.authskip.v1'); } catch (x) { }
+      authErr(''); closeAuth(); afterAuth();
+      toast(T('auth.hi') + ' ' + (r.user.name || ''));
+    });
+    $('#authSkip').addEventListener('click', function () {
+      try { localStorage.setItem('se3rati.authskip.v1', '1'); } catch (x) { }
+      closeAuth();
+    });
+    ['#authEmail', '#authPass', '#authName'].forEach(function (s2) {
+      var el = $(s2);
+      if (el) el.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') $('#authBtn').click(); });
+    });
+    var pl = $('#prList');
+    if (pl) pl.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-pdel]');
+      if (!b) return;
+      window.STORE.delProgress(b.dataset.pdel);
+      renderProgress();
+    });
+    var ps = $('#prSave');
+    if (ps) ps.addEventListener('click', function () {
+      var wv = parseFloat($('#prW').value), wav = parseFloat($('#prWa').value);
+      if (!(wv > 0) && !(wav > 0)) { toast(T('prog.need')); return; }
+      var day = $('#prDay').value || todayKey();
+      window.STORE.saveProgress({ day: day, w: wv > 0 ? Math.round(wv * 10) / 10 : 0, wa: wav > 0 ? Math.round(wav * 10) / 10 : 0, note: ($('#prNote').value || '').trim(), at: Date.now() });
+      $('#prNote').value = '';
+      renderProgress();
+      toast(T('prog.saved'));
+    });
+    var main2 = $('main');
+    if (main2) main2.addEventListener('click', function (ev) {
+      var g = ev.target.closest('[data-go]');
+      if (g) setTab(g.dataset.go);
+    });
   }
 
   function init() {
@@ -691,9 +842,11 @@
         introEl.classList.remove('on');
         try { localStorage.setItem(INTRO_KEY, '1'); } catch (e) { }
       }
-      $('#introGo').addEventListener('click', function () { closeIntro(); setTab('today'); });
+      $('#introGo').addEventListener('click', function () { closeIntro(); maybeAuth(); setTab('today'); });
       $('#introGuide').addEventListener('click', function () { closeIntro(); setTab('guide'); });
     }
+
+    wireAuth();
 
     /* كود الدخول والترخيص */
     if (window.LICENSE) window.LICENSE.init();
