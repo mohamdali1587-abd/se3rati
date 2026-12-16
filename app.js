@@ -7,6 +7,11 @@
   var AR_MON = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
   var CATS = ['مصري', 'بروتين', 'نشويات', 'خضار وفاكهة', 'ألبان', 'مكسرات وزيوت', 'مشروبات', 'عالمي'];
 
+  /* شاشة الكود: مبنية وجاهزة، ومتفعلة شغالة. لما السعر والكود يتحددوا:
+     خلي GATE.on = true وحط الأكواد في GATE.codes. من غير كده التطبيق بيفتح عادي. */
+  var GATE = { on: false, codes: [], key: 'se3rati.gate.v1' };
+  var INTRO_KEY = 'se3rati.intro.v1';
+
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
   function fmt(n) { n = Math.round(n || 0); return n.toLocaleString('en-US'); }
@@ -309,7 +314,9 @@
     window.scrollTo(0, 0);
     if (name === 'calc') renderCalc();
     if (name === 'add') renderResults();
+    if (name === 'guide' && window.GUIDE) window.GUIDE.show();
   }
+  window.__se3ratiTab = setTab;
 
   /* ---------- التشغيل ---------- */
   function init() {
@@ -418,6 +425,41 @@
       S.profile = r.profile;
       save(); renderToday(); setTab('today'); toast('هدفك اليومي اتظبط');
     });
+
+    /* صفحة التعريف: أول مرة بس */
+    var introEl = $('#intro');
+    if (introEl) {
+      var seen = false;
+      try { seen = localStorage.getItem(INTRO_KEY) === '1'; } catch (e) { }
+      window.__se3ratiIntro = function () { introEl.classList.add('on'); window.scrollTo(0, 0); };
+      if (!seen) window.__se3ratiIntro();
+      function closeIntro() {
+        introEl.classList.remove('on');
+        try { localStorage.setItem(INTRO_KEY, '1'); } catch (e) { }
+      }
+      $('#introGo').addEventListener('click', function () { closeIntro(); setTab('today'); });
+      $('#introGuide').addEventListener('click', function () { closeIntro(); setTab('guide'); });
+    }
+
+    /* شاشة الكود: بتظهر بس لما GATE.on يبقى true */
+    var gateEl = $('#gate');
+    if (gateEl) {
+      var passed = false;
+      try { passed = localStorage.getItem(GATE.key) === 'ok'; } catch (e) { }
+      if (GATE.on && !passed) gateEl.classList.add('on');
+      function tryGate() {
+        var v = ($('#gateInput').value || '').trim().toUpperCase();
+        if (GATE.codes.indexOf(v) > -1) {
+          try { localStorage.setItem(GATE.key, 'ok'); } catch (e) { }
+          gateEl.classList.remove('on');
+          toast('تمام، اتفعل');
+        } else {
+          toast('الكود مش مظبوط');
+        }
+      }
+      $('#gateBtn').addEventListener('click', tryGate);
+      $('#gateInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') tryGate(); });
+    }
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
