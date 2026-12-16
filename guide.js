@@ -53,7 +53,10 @@ window.GUIDE = (function () {
     return c;
   }
   function numLabel(ch) { return ch.appendix ? '+' : (ch.n < 10 ? '0' + ch.n : String(ch.n)); }
+  function T(k) { return window.I18N ? window.I18N.T(k) : k; }
+  function isEN() { return !!(window.I18N && window.I18N.isEN()); }
   function ordinal(n) {
+    if (isEN()) return 'Chapter ' + n;
     if (n === 1) return 'الفصل الأول';
     if (n === 2) return 'الفصل التاني';
     return 'الفصل ' + n;
@@ -67,25 +70,26 @@ window.GUIDE = (function () {
       '<div class="gbooktop"><b>' + BOOK.title + '</b><span>' + BOOK.sub + '</span></div>' +
       '<div class="gbookmeta">' + BOOK.meta + '</div>' +
       '<div class="gprog"><div class="bar"><i style="width:' + pct + '%"></i></div>' +
-      '<span class="gprogtxt">' + (done ? 'قريت <span class="num">' + done + '</span> من <span class="num">' + total + '</span>' : 'لسه ما بدأتش') + '</span></div>' +
+      '<span class="gprogtxt">' + (done ? T('guide.progress') + ' <span class="num">' + done + '</span> ' + T('guide.of') + ' <span class="num">' + total + '</span>' : T('guide.notstarted')) + '</span></div>' +
       '</div>';
 
     html += '<ul class="chapters" id="chapters">';
     CH.forEach(function (ch, i) {
       var rd = !!S.read[ch.id];
+      var cc = window.I18N ? window.I18N.chapter(ch) : ch;
       html += '<li data-i="' + i + '"' + (rd ? ' class="read"' : '') + '>' +
         '<div class="cnum">' + (rd ? '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>' : numLabel(ch)) + '</div>' +
-        '<div class="cbody"><b>' + ch.title + '</b><span>' + ch.sum + '</span></div>' +
-        (ch.body ? '' : '<i class="ctag">قريب</i>') +
+        '<div class="cbody"><b>' + cc.title + '</b><span>' + cc.sum + '</span></div>' +
+        (ch.body ? '' : '<i class="ctag">' + T('guide.soon') + '</i>') +
         '</li>';
     });
     html += '</ul>';
 
-    html += '<a class="primary asbtn" href="guide.pdf" download="التغذية من الأول - Coach Gado.pdf">نزّل نسخة PDF</a>' +
-      '<p class="note" style="margin-top:10px">النسخة دي فيها كل الفصول العشرة والملحق، وبتتحدث لوحدها لو حصل تعديل.</p>' +
-      '<button class="linkbtn" id="gAbout">عن التطبيق</button>';
+    html += '<a class="primary asbtn" href="guide.pdf" download="التغذية من الأول - Coach Gado.pdf">' + T('guide.download') + '</a>' +
+      '<p class="note" style="margin-top:10px">' + T('guide.pdfnote') + '</p>' +
+      '<button class="linkbtn" id="gAbout">' + T('guide.about') + '</button>';
 
-    $('#guideList').innerHTML = '<h1>الدليل</h1>' + html;
+    $('#guideList').innerHTML = '<h1>' + T('guide.back') + '</h1>' + html;
 
     var ul = $('#chapters');
     if (ul) ul.onclick = function (ev) {
@@ -103,22 +107,24 @@ window.GUIDE = (function () {
     var body = ch.body ? ch.body :
       '<div class="g-soon"><b>الفصل ده لسه مش مكتوب</b><p>هيتكتب بنفس أسلوب الفصل الأول، وبنفس الأرقام والأمثلة. الملخص اللي فوق هو اللي الفصل هيمشي عليه.</p></div>';
 
-    var head = '<div class="g-chead"><span class="g-cnum">' + (ch.appendix ? 'ملحق' : ordinal(ch.n)) + '</span>' +
-      '<h1>' + ch.title + '</h1>' +
-      '<p class="g-csum">' + ch.sum + '</p></div>';
+    var cc2 = window.I18N ? window.I18N.chapter(ch) : ch;
+    var enNote = isEN() ? '<p class="g-small" style="margin:0 0 14px">' + T('guide.enbody') + '</p>' : '';
+    var head = '<div class="g-chead"><span class="g-cnum">' + (ch.appendix ? T('guide.appendix') : ordinal(ch.n)) + '</span>' +
+      '<h1>' + cc2.title + '</h1>' +
+      '<p class="g-csum">' + cc2.sum + '</p></div>' + enNote;
 
     var nav = '<div class="rnav">';
-    nav += i > 0 ? '<button class="rbtn" id="gPrev">الفصل اللي فات</button>' : '<span></span>';
-    nav += i < CH.length - 1 ? '<button class="rbtn" id="gNext">الفصل اللي جاي</button>' : '<span></span>';
+    nav += i > 0 ? '<button class="rbtn" id="gPrev">' + T('guide.prev') + '</button>' : '<span></span>';
+    nav += i < CH.length - 1 ? '<button class="rbtn" id="gNext">' + T('guide.next') + '</button>' : '<span></span>';
     nav += '</div>';
 
     var doneBar = S.read[ch.id]
-      ? '<div class="g-done on">اتقرا ✓</div>'
-      : '<button class="g-done" id="gDoneBtn">علّم إنه اتقرا</button>';
+      ? '<div class="g-done on">' + T('guide.doneon') + '</div>'
+      : '<button class="g-done" id="gDoneBtn">' + T('guide.done') + '</button>';
 
     $('#gBody').innerHTML = head + body + doneBar + nav;
     var pg = $('#gProg');
-    if (pg) pg.innerHTML = '<span class="num">' + (i + 1) + '</span> / <span class="num">' + CH.length + '</span>';
+    if (pg) pg.innerHTML = '<span class="num" dir="ltr">' + (i + 1) + ' / ' + CH.length + '</span>';
     $('#guideList').classList.add('hidden');
     $('#guideReader').classList.remove('hidden');
     window.scrollTo(0, 0);
@@ -149,7 +155,7 @@ window.GUIDE = (function () {
             if (db) {
               var done = document.createElement('div');
               done.className = 'g-done on';
-              done.textContent = 'اتقرا ✓';
+              done.textContent = T('guide.doneon');
               db.parentNode.replaceChild(done, db);
             }
           }
@@ -172,8 +178,14 @@ window.GUIDE = (function () {
     window.scrollTo(0, 0);
   }
 
+  function rerender() {
+    if (curIdx >= 0) renderReader(curIdx); else renderList();
+  }
+
   return {
     show: show,
+    rerender: rerender,
+    open: function (i) { renderReader(i); },
     chapters: CH,
     readCount: readCount,
     total: function () { return CH.length; }
