@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>إدارة أكواد سعراتي</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+:root{--bg:#141416;--card:#1E1E22;--card2:#26262B;--line:#2E2E34;--txt:#F4F4F5;--mut:#9C9CA6;--red:#DB2126;--green:#3FBF7F}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,'Segoe UI',Tahoma,Arial,sans-serif;font-size:15px;line-height:1.6;padding:24px 16px 60px}
+.wrap{max-width:900px;margin:0 auto}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--mut);font-size:13px;margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+label{display:block;font-size:12px;color:var(--mut);margin-bottom:6px}
+input,button{font-family:inherit;font-size:15px}
+input{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;color:var(--txt);padding:12px 14px;margin-bottom:10px}
+button{background:var(--red);border:0;color:#fff;border-radius:12px;padding:12px 18px;font-weight:700;cursor:pointer}
+button.ghost{background:transparent;border:1px solid var(--line);color:var(--txt);font-weight:400}
+button:disabled{opacity:.5}
+.err{color:#FFB4B6;font-size:13px;margin-top:8px;display:none}
+.err.on{display:block}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:right;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-size:11.5px;font-weight:700}
+code{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;direction:ltr;display:inline-block;background:rgba(255,255,255,.06);padding:2px 6px;border-radius:6px}
+.ok{color:var(--green)}.off{color:#FF8A8E}
+.hint{font-size:12px;color:var(--mut);line-height:1.8}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>أكواد سعراتي</h1>
+  <p class="sub">صفحة إدارة. مفتاح الإدارة مش متخزن في الموقع، بيتكتب كل مرة.</p>
+
+  <div class="card" id="loginCard">
+    <label>مفتاح الإدارة</label>
+    <input id="key" type="password" autocomplete="off" placeholder="المفتاح الطويل">
+    <button id="loginBtn">دخول</button>
+    <div class="err" id="loginErr"></div>
+    <p class="hint" style="margin-top:12px">المفتاح ده هو نفس القيمة اللي في جدول الإعدادات على Supabase. لو مش معاك، مش هتقدر تفتح الصفحة.</p>
+  </div>
+
+  <div class="hidden" id="panel">
+    <div class="card">
+      <label>مشتري جديد</label>
+      <input id="buyerName" placeholder="اسم المشتري زي ما هيظهر في التطبيق">
+      <input id="buyerPhone" placeholder="رقم الموبايل (اختياري)">
+      <button id="addBtn">اعمل كود جديد</button>
+      <div class="err" id="addErr"></div>
+      <div id="newCodeBox" class="hidden" style="margin-top:12px;padding:12px;background:var(--bg);border-radius:12px">
+        <div class="hint">الكود الجديد (ابعته للمشتري):</div>
+        <div style="font-size:20px;margin-top:6px"><code id="newCode"></code></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <b style="font-size:15px">الأكواد</b>
+        <button class="ghost" id="refreshBtn">تحديث</button>
+      </div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>الكود</th><th>المشتري</th><th>الحالة</th><th>الجهاز</th><th>اتفعل</th><th></th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="err" id="listErr"></div>
+      <p class="hint" style="margin-top:12px">زرار «فك الجهاز» بيمسح الجهاز المسجل، والمشتري يقدر يفتح على موبايل جديد بالكود نفسه.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===== الإعدادات: تتظبط بعد ما الجدول يتعمل ويوافق Mohamed ===== */
+var CFG = { url: '', anonKey: '' };
+
+var $ = function (s) { return document.querySelector(s); };
+function key() { return sessionStorage.getItem('se3rati.admin') || ''; }
+function show(el, on) { el.classList.toggle('on', !!on); }
+
+function rpc(name, body) {
+  if (!CFG.url || !CFG.anonKey) return Promise.reject(new Error('noconfig'));
+  return fetch(CFG.url.replace(/\/$/, '') + '/rest/v1/rpc/' + name, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'apikey': CFG.anonKey, 'Authorization': 'Bearer ' + CFG.anonKey },
+    body: JSON.stringify(body)
+  }).then(function (r) {
+    if (!r.ok) return r.text().then(function (t) { throw new Error(t || ('http ' + r.status)); });
+    return r.json();
+  });
+}
+
+function fmt(d) {
+  if (!d) return '—';
+  try { return new Date(d).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' }); } catch (e) { return d; }
+}
+
+function loadList() {
+  var tb = $('#rows');
+  tb.innerHTML = '<tr><td colspan="6" class="hint">بنحمّل…</td></tr>';
+  rpc('se3rati_admin_list', { p_key: key() }).then(function (rows) {
+    if (!rows || !rows.length) { tb.innerHTML = '<tr><td colspan="6" class="hint">مفيش أكواد لسه.</td></tr>'; return; }
+    tb.innerHTML = rows.map(function (r) {
+      return '<tr>' +
+        '<td><code>' + r.code + '</code></td>' +
+        '<td>' + (r.buyer_name || '') + (r.phone ? '<div class="hint">' + r.phone + '</div>' : '') + '</td>' +
+        '<td class="' + (r.active ? 'ok' : 'off') + '">' + (r.active ? 'شغال' : 'متوقف') + '</td>' +
+        '<td>' + (r.device_id ? 'مقفول' : 'لسه ما فتحش') + '</td>' +
+        '<td>' + fmt(r.activated_at) + '</td>' +
+        '<td><button class="ghost" data-reset="' + r.code + '">فك الجهاز</button></td>' +
+        '</tr>';
+    }).join('');
+  }).catch(function (e) {
+    show($('#listErr'), true);
+    $('#listErr').textContent = e.message === 'noconfig' ? 'الإعدادات لسه مش متظبطة (رابط Supabase والمفتاح).' : 'مشكلة: ' + e.message;
+    tb.innerHTML = '';
+  });
+}
+
+$('#loginBtn').addEventListener('click', function () {
+  var k = $('#key').value.trim();
+  if (!k) { show($('#loginErr'), true); $('#loginErr').textContent = 'اكتب المفتاح.'; return; }
+  sessionStorage.setItem('se3rati.admin', k);
+  $('#loginCard').classList.add('hidden');
+  $('#panel').classList.remove('hidden');
+  loadList();
+});
+
+$('#refreshBtn').addEventListener('click', loadList);
+
+$('#addBtn').addEventListener('click', function () {
+  var n = $('#buyerName').value.trim();
+  if (!n) { show($('#addErr'), true); $('#addErr').textContent = 'اكتب اسم المشتري.'; return; }
+  show($('#addErr'), false);
+  $('#addBtn').disabled = true;
+  rpc('se3rati_admin_add', { p_key: key(), p_name: n, p_phone: $('#buyerPhone').value.trim() || null })
+    .then(function (r) {
+      $('#addBtn').disabled = false;
+      var code = (r && r[0] && r[0].code) || (r && r.code);
+      if (!code) throw new Error('no code');
+      $('#newCode').textContent = code;
+      $('#newCodeBox').classList.remove('hidden');
+      $('#buyerName').value = ''; $('#buyerPhone').value = '';
+      loadList();
+    }).catch(function (e) {
+      $('#addBtn').disabled = false;
+      show($('#addErr'), true);
+      $('#addErr').textContent = 'مشكلة: ' + e.message;
+    });
+});
+
+$('#rows').addEventListener('click', function (ev) {
+  var b = ev.target.closest('button[data-reset]');
+  if (!b) return;
+  var code = b.dataset.reset;
+  if (!confirm('تفك قفل الجهاز عن الكود ' + code + '؟')) return;
+  rpc('se3rati_admin_reset', { p_key: key(), p_code: code }).then(loadList).catch(function (e) {
+    alert('مشكلة: ' + e.message);
+  });
+});
+
+if (key()) { $('#loginCard').classList.add('hidden'); $('#panel').classList.remove('hidden'); loadList(); }
+</script>
+</body>
+</html>
