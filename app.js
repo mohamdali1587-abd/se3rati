@@ -1217,12 +1217,54 @@
       '<input id="scanCode" dir="ltr" inputmode="numeric" placeholder="6223000350065" style="flex:1;min-width:0;background:#0B0B0C;color:inherit;border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:10px;font:inherit">' +
       '<button id="scanGo" type="button" style="background:#DB2126;color:#fff;border:0;border-radius:12px;padding:10px 14px;font:inherit;font-weight:800;cursor:pointer">' + (en ? 'Look up' : 'هات البيانات') + '</button>' +
       '</div>' +
+      '<button id="scanCam" type="button" style="width:100%;margin-top:8px;background:transparent;color:inherit;border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:10px;font:inherit;font-weight:700;cursor:pointer">' + (en ? 'Scan with camera' : 'امسح بالكاميرا') + '</button>' +
+      '<div id="scanCamBox" style="display:none;margin-top:10px"></div>' +
       '<div id="scanOut" style="margin-top:10px;font-size:13px;line-height:1.9"></div>';
     var sb = host.querySelector('.searchbox');
     if (sb) host.insertBefore(box, sb); else host.appendChild(box);
     var go = box.querySelector('#scanGo'), inp = box.querySelector('#scanCode');
     if (go) go.addEventListener('click', function () { scanLookup(inp.value); });
     if (inp) inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') scanLookup(inp.value); });
+    var camBtn = box.querySelector('#scanCam');
+    if (camBtn) camBtn.addEventListener('click', function () { startCam(); });
+  }
+
+  /* ---------- ماسح الباركود بالكاميرا (html5-qrcode من CDN) ---------- */
+  var camScanner = null;
+  function loadScript(src) {
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = src;
+      s.onload = resolve;
+      s.onerror = reject;
+      document.head.appendChild(s);
+    });
+  }
+  function startCam() {
+    var en = isEN();
+    var box = document.querySelector('#scanCamBox');
+    if (!box) return;
+    box.style.display = 'block';
+    box.innerHTML = '<div style="font-size:12.5px;opacity:.75">' + (en ? 'Opening the camera…' : 'بيفتح الكاميرا…') + '</div>';
+    var ready = window.Html5Qrcode ? Promise.resolve() : loadScript('https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js');
+    ready.then(function () {
+      if (!window.Html5Qrcode) throw new Error('lib');
+      box.innerHTML = '<div id="scanReader" style="width:100%;border-radius:14px;overflow:hidden"></div>';
+      camScanner = new window.Html5Qrcode('scanReader');
+      return camScanner.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 260, height: 160 } }, function (text) {
+        var code = String(text || '').replace(/[^0-9]/g, '');
+        if (code.length < 8) return;
+        stopCam();
+        var inp = document.querySelector('#scanCode');
+        if (inp) inp.value = code;
+        scanLookup(code);
+      }, function () { });
+    }).then(null, function () {
+      box.innerHTML = '<div style="font-size:12.5px;color:#ff8a8a">' + (en ? 'Camera is not available here. Type the barcode instead.' : 'الكاميرا مش متاحة هنا. اكتب الباركود بدل ما تمسح.') + '</div>';
+    });
+  }
+  function stopCam() {
+    if (camScanner) { try { camScanner.stop().then(function () { camScanner.clear(); }); } catch (e) { } camScanner = null; }
   }
 
   function init() {
@@ -1459,6 +1501,7 @@
   }
   init();
 })();
+
 
 
 
