@@ -399,11 +399,17 @@
     if (nb2) nb2.style.display = '';
     var r = computeCalc();
     if (r && !licensed() && calcCount() >= FREE.CALCS) {
+      var nbC = resultsBox();
+      if (nbC) nbC.style.display = 'none';
+      var waC = $('#waShare');
+      if (waC) waC.style.display = 'none';
       ['#rBmr', '#rTdee', '#rGoal', '#rP', '#rC', '#rF'].forEach(function (s) { var e = $(s); if (e) e.textContent = '—'; });
       if (noteEl) {
+        var arN = { 0: '٠', 1: '١', 2: '٢', 3: '٣', 4: '٤', 5: '٥', 6: '٦', 7: '٧', 8: '٨', 9: '٩' };
+        var nTxt = String(FREE.CALCS).replace(/[0-9]/g, function (d) { return arN[d]; });
         noteEl.innerHTML = (isEN()
           ? 'You have used the ' + FREE.CALCS + ' free calculations on this device. Subscribe to keep calculating and to open the meal log, progress and academy. '
-          : 'استخدمت الـ' + FREE.CALCS + ' عمليات المجانية على الجهاز ده. اشترك عشان تكمل الحساب وتفتح سجل الوجبات والتقدم والأكاديمية. ') +
+          : 'استخدمت الـ' + nTxt + ' عمليات المجانية على الجهاز ده. اشترك عشان تكمل الحساب وتفتح سجل الوجبات والتقدم والأكاديمية. ') +
           '<button type="button" id="calcGoPricing" style="margin-inline-start:6px;background:#DB2126;color:#fff;border:0;border-radius:999px;padding:7px 14px;font:inherit;cursor:pointer">' + (isEN() ? 'See pricing' : 'الأسعار') + '</button>';
         var b = $('#calcGoPricing');
         if (b) b.onclick = function () { setTab('pricing'); };
@@ -1260,6 +1266,7 @@
   }
   init();
 })();
+
 
 
 
