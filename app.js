@@ -385,11 +385,19 @@
     return __numBox;
   }
   function setResultsVisible(on) {
-    var g = $('#rGoal') || $('#rBmr');
     var n = calcNoteEl();
-    var card = g ? g.closest('.card') : null;
-    if (card && n && card.contains(n) && card.parentNode) card.parentNode.insertBefore(n, card.nextSibling);
-    if (card) card.style.display = on ? '' : 'none';
+    var ids = ['#rBmr', '#rTdee', '#rGoal', '#rP', '#rC', '#rF'];
+    var cards = [];
+    ids.forEach(function (id) {
+      var e = $(id);
+      var c = e ? e.closest('.card') : null;
+      if (c && cards.indexOf(c) < 0) cards.push(c);
+    });
+    if (n && cards.length && cards[0].parentNode) {
+      var last = cards[cards.length - 1];
+      cards[0].parentNode.insertBefore(n, last.nextSibling);
+    }
+    cards.forEach(function (c) { c.style.display = on ? '' : 'none'; });
     var wa = $('#waShare');
     if (wa) wa.style.display = on ? '' : 'none';
   }
