@@ -773,6 +773,15 @@
   }
   window.__se3ratiTab = setTab;
 
+  /* فتح تاب مباشرة من اللينك: #pricing مثلاً */
+  (function () {
+    var h = (location.hash || '').replace('#', '');
+    if (!h) return;
+    var ok = ['home', 'today', 'add', 'calc', 'progress', 'pricing', 'guide'];
+    if (ok.indexOf(h) < 0) return;
+    setTimeout(function () { try { setTab(h); } catch (e) { } }, 350);
+  })();
+
   /* ---------- التشغيل ---------- */
   function paintDate() {
     var d = new Date(), el = $('#topDate');
@@ -1278,6 +1287,7 @@
   }
   init();
 })();
+
 
 
 
