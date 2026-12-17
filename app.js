@@ -12,6 +12,9 @@
   function fname(f) { return (isEN() && f.en) ? f.en : f.ar; }
   var CATS = ['مصري', 'بروتين', 'نشويات', 'خضار وفاكهة', 'ألبان', 'مكسرات وزيوت', 'مشروبات', 'عالمي'];
 
+  /* إعدادات المحتوى المجاني — الرقمين دول بس اللي بيتغيروا من مكان واحد */
+  var FREE = { FOODS: 20, CALCS: 3 };
+
   var INTRO_KEY = 'se3rati.intro.v1';
 
   function $(s, r) { return (r || document).querySelector(s); }
@@ -142,9 +145,24 @@
     $('#cats').innerHTML = html;
   }
   function servingKcal(f) { return f.kcal * f.u[1] / 100; }
+  var OPEN_IDS = null;
+  function openFoodIds() {
+    if (!OPEN_IDS) {
+      OPEN_IDS = {};
+      FOODS.slice(0, FREE.FOODS).forEach(function (f) { OPEN_IDS[f.id] = 1; });
+    }
+    return OPEN_IDS;
+  }
   function foodRow(f) {
     var nm = fname(f);
     var alt = (isEN() && f.en) ? f.ar : f.en;
+    if (!licensed() && !openFoodIds()[f.id]) {
+      return '<li data-fid="' + f.id + '" data-locked="1">' +
+        '<div class="fi"><b>' + nm + '</b><span>' + (alt || '') + '</span>' +
+        '<em>🔒 ' + (isEN() ? 'Subscribers only' : 'للمشتركين') + '</em></div>' +
+        '<div class="kc"><span class="lockbtn">' + (isEN() ? 'Pricing' : 'الأسعار') + '</span></div>' +
+        '</li>';
+    }
     return '<li data-fid="' + f.id + '">' +
       '<div class="fi"><b>' + nm + '</b><span>' + (alt || '') + '</span>' +
       '<em>' + f.u[0] + ' · <span class="num">' + fmt(f.u[1]) + '</span> ' + T('unit.g') + '</em></div>' +
@@ -315,8 +333,29 @@
       profile: { sex: csex, age: age, weight: w, height: h, act: act, goal: cgoal, pk: pk, fk: fk }
     };
   }
+  function calcCount() { try { return parseInt(localStorage.getItem('se3rati.calc.used') || '0', 10) || 0; } catch (e) { return 0; } }
+  function bumpCalcOnce() {
+    try {
+      if (sessionStorage.getItem('se3rati.calc.counted')) return;
+      localStorage.setItem('se3rati.calc.used', String(calcCount() + 1));
+      sessionStorage.setItem('se3rati.calc.counted', '1');
+    } catch (e) {}
+  }
   function renderCalc() {
     var r = computeCalc();
+    var noteEl = $('#calcNote');
+    if (r && !licensed() && calcCount() >= FREE.CALCS) {
+      ['#rBmr', '#rTdee', '#rGoal', '#rP', '#rC', '#rF'].forEach(function (s) { var e = $(s); if (e) e.textContent = '—'; });
+      if (noteEl) {
+        noteEl.innerHTML = (isEN()
+          ? 'You have used the ' + FREE.CALCS + ' free calculations on this device. Subscribe to keep calculating and to open the meal log, progress and academy. '
+          : 'استخدمت الـ' + FREE.CALCS + ' عمليات المجانية على الجهاز ده. اشترك عشان تكمل الحساب وتفتح سجل الوجبات والتقدم والأكاديمية. ') +
+          '<button type="button" id="calcGoPricing" style="margin-inline-start:6px;background:#DB2126;color:#fff;border:0;border-radius:999px;padding:7px 14px;font:inherit;cursor:pointer">' + (isEN() ? 'See pricing' : 'الأسعار') + '</button>';
+        var b = $('#calcGoPricing');
+        if (b) b.onclick = function () { setTab('pricing'); };
+      }
+      return;
+    }
     if (!r) {
       ['#rBmr', '#rTdee', '#rGoal', '#rP', '#rC', '#rF'].forEach(function (s) { $(s).textContent = '—'; });
       return;
@@ -327,6 +366,7 @@
     $('#rP').textContent = fmt(r.p);
     $('#rC').textContent = fmt(r.c);
     $('#rF').textContent = fmt(r.f);
+    if (!licensed()) bumpCalcOnce();
   }
   function fillProfile() {
     var p = S.profile;
@@ -905,6 +945,7 @@
     function onFoodClick(ev) {
       var li = ev.target.closest('li[data-fid]');
       if (!li) return;
+      if (li.dataset.locked) { setTab('pricing'); return; }
       var f = foodById(li.dataset.fid);
       if (f) openSheet(f, null);
     }
