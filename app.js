@@ -545,7 +545,9 @@
       '<p style="margin:0 0 10px;font-size:13.5px;line-height:1.9;opacity:.85">' +
       (isEN()
         ? 'Coach Gado: 12 years of training, more than 500 clients, NASM and ISSA certified.'
-        : '<bdi dir="rtl">Coach Gado</bdi>: <bdi>12</bdi> سنة تدريب، أكثر من <bdi>500</bdi> عميل، شهادات <bdi dir="ltr">NASM</bdi> و<bdi dir="ltr">ISSA</bdi>.') + '</p>' +
+        : '<bdi dir="rtl">Coach Gado</bdi>: <bdi>12</bdi> سنة تدريب، أكثر من <bdi>500</bdi> عميل.') + '</p>' +
+      '<p style="margin:0 0 10px;font-size:13.5px;line-height:1.9;opacity:.85">' +
+      (isEN() ? 'Certified: NASM and ISSA.' : 'شهادات معتمدة: <bdi dir="ltr">NASM · ISSA</bdi>') + '</p>' +
       '<p style="margin:0;font-size:13px;line-height:1.9;opacity:.7">' +
       (isEN()
         ? 'The app is built on the same method he uses with his clients: know your number first, then build the system around it.'
@@ -1276,6 +1278,7 @@
   }
   init();
 })();
+
 
 
 
