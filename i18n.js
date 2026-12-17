@@ -7,7 +7,7 @@ window.I18N = (function () {
 
   var D = {
     ar: {
-      'brand.name': 'اعرف جسمك', 'brand.sub': 'CALORIE TRACKER',
+      'brand.name': 'اعرف جسمك', 'brand.sub': 'متابع السعرات والماكروز',
       'unit.kcal': 'سعرة', 'unit.g': 'جم',
       'macro.p': 'بروتين', 'macro.c': 'كارب', 'macro.f': 'دهون',
       'goal.cut': 'خفض −15%', 'goal.keep': 'محافظة', 'goal.bulk': 'زيادة +10%',
@@ -128,7 +128,7 @@ window.I18N = (function () {
       'guide.enbody': ''
     },
     en: {
-      'brand.name': 'Know Your Body', 'brand.sub': 'CALORIE TRACKER',
+      'brand.name': 'Know Your Body', 'brand.sub': 'CALORIE & MACRO TRACKER',
       'unit.kcal': 'kcal', 'unit.g': 'g',
       'macro.p': 'Protein', 'macro.c': 'Carbs', 'macro.f': 'Fats',
       'goal.cut': 'Cut −15%', 'goal.keep': 'Maintain', 'goal.bulk': 'Bulk +10%',
@@ -323,3 +323,4 @@ window.I18N = (function () {
   return { T: T, get: get, set: set, toggle: toggle, apply: apply, init: init, isEN: isEN, chapter: chapter, acad: ACAD };
 })();
 window.T = function (k) { return window.I18N ? window.I18N.T(k) : k; };
+
