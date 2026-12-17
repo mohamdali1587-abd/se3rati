@@ -384,25 +384,27 @@
     __numBox = g.closest('div').parentNode;
     return __numBox;
   }
+  function setResultsVisible(on) {
+    var g = $('#rGoal') || $('#rBmr');
+    var n = calcNoteEl();
+    var card = g ? g.closest('.card') : null;
+    if (card && n && card.contains(n) && card.parentNode) card.parentNode.insertBefore(n, card.nextSibling);
+    if (card) card.style.display = on ? '' : 'none';
+    var wa = $('#waShare');
+    if (wa) wa.style.display = on ? '' : 'none';
+  }
   function renderCalc() {
     var noteEl = calcNoteEl();
     var v = validateCalc();
     if (!v.ok) {
-      var nb = resultsBox();
-      if (nb) nb.style.display = 'none';
-      var wa0 = $('#waShare');
-      if (wa0) wa0.style.display = 'none';
+      setResultsVisible(false);
       if (noteEl) noteEl.textContent = (isEN() ? 'Complete your data to see results: ' : 'كمّل بياناتك عشان تطلع النتيجة: ') + v.miss.join(isEN() ? ', ' : '، ');
       return;
     }
-    var nb2 = resultsBox();
-    if (nb2) nb2.style.display = '';
+    setResultsVisible(true);
     var r = computeCalc();
     if (r && !licensed() && calcCount() >= FREE.CALCS) {
-      var nbC = resultsBox();
-      if (nbC) nbC.style.display = 'none';
-      var waC = $('#waShare');
-      if (waC) waC.style.display = 'none';
+      setResultsVisible(false);
       ['#rBmr', '#rTdee', '#rGoal', '#rP', '#rC', '#rF'].forEach(function (s) { var e = $(s); if (e) e.textContent = '—'; });
       if (noteEl) {
         var arN = { 0: '٠', 1: '١', 2: '٢', 3: '٣', 4: '٤', 5: '٥', 6: '٦', 7: '٧', 8: '٨', 9: '٩' };
@@ -1266,6 +1268,7 @@
   }
   init();
 })();
+
 
 
 
