@@ -194,7 +194,7 @@ window.I18N = (function () {
       'guide.back': 'The book',
       'tab.home': 'Home', 'tab.today': 'Today', 'tab.add': 'Add', 'tab.calc': 'Calc', 'tab.guide': 'Book',
       'tab.progress': 'Progress', 'common.back': 'Back',
-      'pwa.inst': 'Install se3rati on your screen and open it like an app', 'pwa.btn': 'Install', 'pwa.off': 'You are offline. What you log is saved on your device and syncs when the connection is back.', 'pwa.ios': 'On iPhone: in Safari tap Share, then "Add to Home Screen".',
+      'pwa.inst': 'Install Know Your Body on your screen and open it like an app', 'pwa.btn': 'Install', 'pwa.off': 'You are offline. What you log is saved on your device and syncs when the connection is back.', 'pwa.ios': 'On iPhone: in Safari tap Share, then "Add to Home Screen".',
       'tab.pricing': 'Pricing', 'unit.egp': 'EGP',
       'price.title': 'Pick your plan', 'price.sub': 'One price, no auto-renewal. Payment is confirmed with us on WhatsApp, and access turns on after confirmation.',
       'price.founders.tag': 'Founders offer · first 10 members only', 'price.founders.name': 'Founders',
@@ -218,7 +218,7 @@ window.I18N = (function () {
       'prog.save': 'Save reading', 'prog.saved': 'Saved', 'prog.del': 'Delete',
       'prog.empty': 'No readings yet. Your first one starts today.', 'prog.need': 'Enter a weight or a waist measurement first.',
       'prog.from': 'From', 'prog.to': 'To', 'prog.total': 'Total',
-      'auth.title': 'Your se3rati account', 'auth.sub': 'Sign in so your day, your numbers and your progress stay yours, and continue from any device.',
+      'auth.title': 'Your Know Your Body account', 'auth.sub': 'Sign in so your day, your numbers and your progress stay yours, and continue from any device.',
       'auth.signin': 'Sign in', 'auth.signup': 'New account', 'auth.name': 'Your name', 'auth.pass': 'Password (6 characters or more)',
       'auth.skip': 'Continue without an account', 'auth.note': 'Your data is saved on this device in this version. The server account turns on soon.',
       'auth.e.email': 'Enter a valid email.', 'auth.e.pass': 'Password must be at least 6 characters.', 'auth.e.exists': 'That email already has an account. Try signing in.',
@@ -323,4 +323,5 @@ window.I18N = (function () {
   return { T: T, get: get, set: set, toggle: toggle, apply: apply, init: init, isEN: isEN, chapter: chapter, acad: ACAD };
 })();
 window.T = function (k) { return window.I18N ? window.I18N.T(k) : k; };
+
 
