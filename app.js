@@ -905,8 +905,12 @@
     $('#authIn').addEventListener('click', function () { setAuthMode('in'); });
     $('#authUp').addEventListener('click', function () { setAuthMode('up'); });
     $('#authBtn').addEventListener('click', function () {
-      var e = $('#authEmail').value, p = $('#authPass').value, n = $('#authName').value;
+      var e = ($('#authEmail').value || '').trim(), p = $('#authPass').value, n = $('#authName').value || '';
       var btn = $('#authBtn'), lbl = btn.textContent;
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)) { authErr('اكتب إيميل صحيح.'); return; }
+      if (!p) { authErr('اكتب كلمة السر.'); return; }
+      if (authMode === 'up' && p.length < 8) { authErr('كلمة السر لازم ٨ حروف أو أرقام على الأقل.'); return; }
+      if (authMode === 'up' && n.trim().length < 2) { authErr('اكتب اسمك.'); return; }
       btn.disabled = true; btn.textContent = '…'; authErr('');
       var call = authMode === 'up' ? window.STORE.signUp(e, p, n) : window.STORE.signIn(e, p);
       Promise.resolve(call).then(function (r) {
@@ -1022,7 +1026,9 @@
       var notes = ($('#oNotes').value || '').trim();
       var file = ($('#oFile').files || [])[0];
       if (name.length < 2) { show('err', T('ord.e.name')); return; }
-      if (!/^[0-9+\- ]{8,20}$/.test(phone)) { show('err', T('ord.e.phone')); return; }
+      var ph = phone.replace(/[\s\-()]/g, '').replace(/^(\+20|0020)/, '0');
+      if (!/^01[0125][0-9]{8}$/.test(ph)) { show('err', T('ord.e.phone')); return; }
+      phone = ph;
       if (!file) { show('err', T('ord.e.file')); return; }
       if (file.size > 5242880) { show('err', T('ord.e.size')); return; }
       if (['image/jpeg', 'image/png', 'image/webp', 'application/pdf'].indexOf(file.type) < 0) { show('err', T('ord.e.type')); return; }
@@ -1287,6 +1293,7 @@
   }
   init();
 })();
+
 
 
 
