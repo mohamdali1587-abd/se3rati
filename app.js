@@ -610,11 +610,30 @@
   var LOCKED = { today: 1, progress: 1, add: 1 };
   function showLock() {
     var p = $('#lockPanel');
-    if (p) p.classList.add('on');
+    if (!p) {
+      p = document.createElement('div');
+      p.id = 'lockPanel';
+      p.style.cssText = 'position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(11,11,12,.95)';
+      p.innerHTML = '<div style="max-width:420px;width:100%;text-align:center;background:#141416;border:1px solid rgba(255,255,255,.12);border-radius:22px;padding:26px 22px">' +
+        '<div style="font-size:32px;margin-bottom:8px">🔒</div>' +
+        '<h3 style="margin:0 0 8px;font-size:20px">' + (isEN() ? 'Subscribers only' : 'المحتوى ده للمشتركين') + '</h3>' +
+        '<p style="margin:0 0 18px;font-size:13.5px;line-height:1.85;opacity:.75">' + (isEN() ? 'The meal log, progress tracking and the academy open with a subscription code.' : 'سجل الوجبات ومتابعة التقدم والأكاديمية بتتفتح بكود الاشتراك.') + '</p>' +
+        '<button type="button" id="lockPricing" style="width:100%;background:#DB2126;color:#fff;border:0;border-radius:14px;padding:13px;font:inherit;font-weight:800;cursor:pointer">' + (isEN() ? 'See pricing' : 'شوف الأسعار') + '</button>' +
+        '<button type="button" id="lockCode" style="width:100%;margin-top:9px;background:transparent;color:inherit;border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:12px;font:inherit;font-weight:700;cursor:pointer">' + (isEN() ? 'I have a code' : 'عندي كود') + '</button>' +
+        '<button type="button" id="lockBack" style="width:100%;margin-top:9px;background:transparent;color:inherit;border:0;padding:8px;font:inherit;opacity:.7;cursor:pointer">' + (isEN() ? 'Back' : 'رجوع') + '</button></div>';
+      document.body.appendChild(p);
+      $('#lockPricing').onclick = function () { hideLock(); setTab('pricing'); };
+      $('#lockCode').onclick = function () { hideLock(); var g = $('#gate'); if (g) g.classList.add('on'); };
+      $('#lockBack').onclick = hideLock;
+    }
+    p.classList.add('on');
+    p.style.display = 'flex';
   }
   function hideLock() {
     var p = $('#lockPanel');
-    if (p) p.classList.remove('on');
+    if (!p) return;
+    p.classList.remove('on');
+    p.style.display = 'none';
   }
   function setTab(name) {
     if (LOCKED[name] && !licensed()) { showLock(); return; }
