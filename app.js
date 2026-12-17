@@ -167,6 +167,7 @@
       '<div class="fi"><b>' + nm + '</b><span>' + (alt || '') + '</span>' +
       '<em>' + f.u[0] + ' · <span class="num">' + fmt(f.u[1]) + '</span> ' + T('unit.g') + '</em></div>' +
       '<div class="kc"><span class="num">' + fmt(servingKcal(f)) + '</span> ' + T('unit.kcal') + '</div>' +
+      '<button type="button" data-plate="' + f.id + '" title="' + (isEN() ? 'Add to plate' : 'ضيف للطبق') + '" style="margin-inline-start:8px;width:30px;height:30px;flex:0 0 30px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(219,33,38,.14);color:#fff;font-size:17px;line-height:1;cursor:pointer">+</button>' +
       '</li>';
   }
   function score(f, q) {
@@ -437,6 +438,94 @@
     el.href = href;
   }
 
+  /* ---------- احسب طبقك ---------- */
+  var PLATE = [];
+  function plateHost() {
+    var host = document.querySelector('#view-add');
+    if (!host) return null;
+    var p = document.querySelector('#platePanel');
+    if (!p) {
+      p = document.createElement('div');
+      p.id = 'platePanel';
+      p.style.cssText = 'margin:14px 0 8px;padding:14px;border-radius:18px;background:#141416;border:1px solid rgba(255,255,255,.1)';
+      var box = host.querySelector('.searchbox');
+      if (box) host.insertBefore(p, box); else host.appendChild(p);
+    }
+    return p;
+  }
+  function plateTotals() {
+    var t = { kcal: 0, p: 0, c: 0, f: 0 };
+    PLATE.forEach(function (it) {
+      var f = foodById(it.id);
+      if (!f) return;
+      var r = (it.qty * f.u[1]) / 100;
+      t.kcal += f.kcal * r; t.p += f.p * r; t.c += f.c * r; t.f += f.f * r;
+    });
+    return t;
+  }
+  function renderPlate() {
+    var p = plateHost();
+    if (!p) return;
+    var t = plateTotals();
+    var rows = PLATE.map(function (it, i) {
+      var f = foodById(it.id);
+      if (!f) return '';
+      return '<li style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.07)">' +
+        '<b style="flex:1;font-size:13.5px">' + fname(f) + '</b>' +
+        '<span style="font-size:11.5px;opacity:.65">' + f.u[0] + '</span>' +
+        '<input data-pq="' + i + '" type="number" min="0.25" step="0.25" value="' + it.qty + '" style="width:62px;background:#0B0B0C;color:inherit;border:1px solid rgba(255,255,255,.15);border-radius:9px;padding:6px;text-align:center;font:inherit">' +
+        '<button data-pd="' + i + '" type="button" style="background:transparent;border:0;color:#ff8a8a;font-size:15px;cursor:pointer">✕</button></li>';
+    }).join('');
+    p.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">' +
+      '<b style="font-size:14.5px">' + (isEN() ? 'Calculate your plate' : 'احسب طبقك') + '</b>' +
+      '<span style="font-size:11.5px;opacity:.6">' + (PLATE.length ? PLATE.length + (isEN() ? ' items' : ' صنف') : (isEN() ? 'pick from the foods below' : 'اختار من الأصناف تحت')) + '</span></div>' +
+      (PLATE.length ? '<ul style="list-style:none;margin:0;padding:0">' + rows + '</ul>' : '') +
+      '<div style="display:flex;justify-content:space-between;gap:6px;margin-top:10px;font-size:12.5px;flex-wrap:wrap">' +
+      '<span>' + (isEN() ? 'kcal' : 'سعرات') + ' <b class="num">' + fmt(t.kcal) + '</b></span>' +
+      '<span>' + (isEN() ? 'protein' : 'بروتين') + ' <b class="num">' + fmt(t.p) + '</b></span>' +
+      '<span>' + (isEN() ? 'carbs' : 'كارب') + ' <b class="num">' + fmt(t.c) + '</b></span>' +
+      '<span>' + (isEN() ? 'fats' : 'دهون') + ' <b class="num">' + fmt(t.f) + '</b></span></div>' +
+      (PLATE.length ? '<button id="plateClear" type="button" style="width:100%;margin-top:10px;background:transparent;color:inherit;border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:9px;font:inherit;cursor:pointer">' + (isEN() ? 'Clear plate' : 'امسح الطبق') + '</button>' : '');
+    var cl = $('#plateClear');
+    if (cl) cl.onclick = function () { PLATE = []; renderPlate(); };
+    $$('[data-pd]').forEach(function (b) { b.onclick = function () { PLATE.splice(+b.dataset.pd, 1); renderPlate(); }; });
+    $$('[data-pq]').forEach(function (inp) {
+      inp.onchange = function () {
+        var v = parseFloat(inp.value);
+        PLATE[+inp.dataset.pq].qty = (v > 0 ? v : 1);
+        renderPlate();
+      };
+    });
+  }
+  function addToPlate(id) {
+    var found = null;
+    PLATE.forEach(function (it) { if (it.id === id) found = it; });
+    if (found) found.qty += 1; else PLATE.push({ id: id, qty: 1 });
+    renderPlate();
+  }
+
+  /* ---------- مين ورا التطبيق ---------- */
+  function renderCoach() {
+    var host = document.querySelector('#view-calc');
+    if (!host || document.querySelector('#coachCard')) return;
+    var card = document.createElement('div');
+    card.id = 'coachCard';
+    card.style.cssText = 'margin:18px 0 6px;padding:18px;border-radius:20px;background:#141416;border:1px solid rgba(255,255,255,.1)';
+    card.innerHTML =
+      '<b style="display:block;font-size:16px;margin-bottom:10px">' + (isEN() ? 'Who is behind the app' : 'مين ورا التطبيق') + '</b>' +
+      '<p style="margin:0 0 10px;font-size:13.5px;line-height:1.9;opacity:.85">' +
+      (isEN()
+        ? 'Coach Gado: 12 years of training, more than 500 clients, NASM and ISSA certified.'
+        : 'Coach Gado: ١٢ سنة تدريب، أكتر من ٥٠٠ عميل، وشهادات NASM وISSA.') + '</p>' +
+      '<p style="margin:0;font-size:13px;line-height:1.9;opacity:.7">' +
+      (isEN()
+        ? 'The app is built on the same method he uses with his clients: know your number first, then build the system around it.'
+        : 'التطبيق مبني على نفس الطريقة اللي بيشتغل بيها مع عملائه: تعرف رقمك الأول، وبعدها تبني النظام عليه.') + '</p>';
+    var anchor = document.querySelector('#calcNote');
+    if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(card, anchor.nextSibling);
+    else host.appendChild(card);
+  }
+
   function fillProfile() {
     var p = S.profile;
     if (!p) return;
@@ -645,7 +734,8 @@
     window.scrollTo(0, 0);
     if (name === 'home') renderHome();
     if (name === 'calc') renderCalc();
-    if (name === 'add') renderResults();
+    if (name === 'add') { renderResults(); renderPlate(); }
+    if (name === 'calc') renderCoach();
     if (name === 'guide' && window.GUIDE) window.GUIDE.show();
     if (name === 'progress') renderProgress();
     if (name === 'pricing') window.scrollTo(0, 0);
@@ -1024,6 +1114,8 @@
       renderCats(); renderResults();
     });
     function onFoodClick(ev) {
+      var plus = ev.target.closest('[data-plate]');
+      if (plus) { addToPlate(plus.dataset.plate); return; }
       var li = ev.target.closest('li[data-fid]');
       if (!li) return;
       if (li.dataset.locked) { setTab('pricing'); return; }
@@ -1155,5 +1247,6 @@
   }
   init();
 })();
+
 
 
