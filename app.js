@@ -607,7 +607,8 @@
 
   /* ---------- التنقّل ---------- */
   function licensed() { return !!(window.LICENSE && window.LICENSE.isOn && window.LICENSE.isOn()); }
-  var LOCKED = { today: 1, progress: 1, add: 1 };
+  /* المقفول بالكود: سجل الوجبات ومتابعة التقدم. دليل الأطعمة مفتوح للزائر (٢٠ صنف). */
+  var LOCKED = { today: 1, progress: 1 };
   function showLock() {
     var p = $('#lockPanel');
     if (!p) {
