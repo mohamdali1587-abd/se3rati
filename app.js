@@ -409,8 +409,32 @@
     if (noteEl) noteEl.textContent = isEN()
       ? 'These numbers are estimates (Mifflin-St Jeor) and update with every change.'
       : 'الأرقام دي تقديرية بمعادلة Mifflin-St Jeor، وبتتحدّث مع أي تغيير.';
+    waButton(r);
     if (!licensed()) bumpCalcOnce();
   }
+  function waButton(r) {
+    var goalTxt = cgoal === 'cut' ? (isEN() ? 'cut' : 'تخسيس')
+      : cgoal === 'bulk' ? (isEN() ? 'bulk' : 'زيادة') : (isEN() ? 'maintain' : 'محافظة');
+    var msg = (isEN()
+      ? 'My numbers from Know Your Body:\nTarget calories: ' + fmt(r.kcal) + '\nProtein: ' + fmt(r.p) + ' g\nCarbs: ' + fmt(r.c) + ' g\nFats: ' + fmt(r.f) + ' g\nGoal: ' + goalTxt
+      : 'أرقامي من اعرف جسمك:\nالسعرات المستهدفة: ' + fmt(r.kcal) + '\nبروتين: ' + fmt(r.p) + ' جم\nكارب: ' + fmt(r.c) + ' جم\nدهون: ' + fmt(r.f) + ' جم\nالهدف: ' + goalTxt);
+    var href = 'https://wa.me/201026666802?text=' + encodeURIComponent(msg);
+    var el = $('#waShare');
+    if (!el) {
+      var goalEl = $('#rGoal');
+      if (!goalEl) return;
+      var box = goalEl.closest('div').parentNode;
+      el = document.createElement('a');
+      el.id = 'waShare';
+      el.target = '_blank';
+      el.rel = 'noopener';
+      el.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:8px;margin:12px 2px 0;padding:12px 16px;border-radius:14px;border:1px solid rgba(255,255,255,.16);color:inherit;text-decoration:none;font-weight:700;font-size:14px;background:rgba(255,255,255,.03)';
+      box.parentNode.insertBefore(el, box.nextSibling);
+    }
+    el.textContent = isEN() ? 'Send your result on WhatsApp' : 'ابعت نتيجتك على واتساب';
+    el.href = href;
+  }
+
   function fillProfile() {
     var p = S.profile;
     if (!p) return;
