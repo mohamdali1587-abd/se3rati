@@ -1060,6 +1060,171 @@
     if (c) c.addEventListener('click', function () { hideLock(); setTab('home'); });
   }
 
+  /* ---------- باركود المنتجات المعلبة (Open Food Facts) ---------- */
+  var OFF_KEY = 'se3rati.off.v1', MAN_KEY = 'se3rati.manual.v1';
+  var offQ = [], offBusy = false, offLast = 0;
+
+  function readMap(k) { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } }
+  function writeMap(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
+
+  function offFetch(code) {
+    return new Promise(function (resolve) {
+      offQ.push({ code: code, resolve: resolve });
+      pumpOff();
+    });
+  }
+  function pumpOff() {
+    if (offBusy || !offQ.length) return;
+    var wait = Math.max(0, 3000 - (Date.now() - offLast));
+    offBusy = true;
+    setTimeout(function () {
+      var job = offQ.shift();
+      offLast = Date.now();
+      var url = 'https://world.openfoodfacts.org/api/v2/product/' + encodeURIComponent(job.code) +
+        '.json?fields=code,product_name,product_name_ar,brands,nutriments';
+      fetch(url, { headers: { 'Accept': 'application/json' } }).then(function (r) { return r.json(); }).then(function (d) {
+        offBusy = false; job.resolve(d); pumpOff();
+      }, function () { offBusy = false; job.resolve(null); pumpOff(); });
+    }, wait);
+  }
+
+  function num(v) { var n = parseFloat(v); return isFinite(n) ? n : null; }
+
+  function offNumbers(p) {
+    var n = (p && p.nutriments) || {};
+    return {
+      kcal: num(n['energy-kcal_100g']),
+      p: num(n.proteins_100g),
+      c: num(n.carbohydrates_100g),
+      f: num(n.fat_100g)
+    };
+  }
+  function complete(v) { return v && v.kcal !== null && v.p !== null && v.c !== null && v.f !== null; }
+
+  function scanMsg(html) {
+    var o = document.querySelector('#scanOut');
+    if (o) o.innerHTML = html;
+  }
+
+  function renderScanResult(code, name, brand, v, source) {
+    var en = isEN();
+    var rows = [
+      [en ? 'Calories' : 'سعرات', v.kcal, en ? 'kcal' : 'سعرة'],
+      [en ? 'Protein' : 'بروتين', v.p, en ? 'g' : 'جم'],
+      [en ? 'Carbs' : 'كارب', v.c, en ? 'g' : 'جم'],
+      [en ? 'Fat' : 'دهون', v.f, en ? 'g' : 'جم']
+    ];
+    var src = source === 'off'
+      ? (en ? 'Source: Open Food Facts · barcode ' : 'المصدر: Open Food Facts · باركود ') + '<bdi dir="ltr">' + esc(code) + '</bdi>'
+      : (en ? 'Source: your own entry (not verified)' : 'المصدر: إدخال منك (مش متحقق منه)');
+    var html = '<div style="padding:12px;border-radius:14px;background:#0B0B0C;border:1px solid rgba(255,255,255,.12)">' +
+      '<div style="font-weight:800;font-size:14.5px">' + esc(name) + '</div>' +
+      (brand ? '<div style="font-size:12px;opacity:.65;margin-top:2px">' + esc(brand) + '</div>' : '') +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px;font-size:13px">' +
+      rows.map(function (r) {
+        return '<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 8px;border-radius:9px;background:rgba(255,255,255,.04)"><span style="opacity:.75">' + r[0] + '</span><b>' + (r[1] === null ? '—' : r[1]) + ' ' + r[2] + '</b></div>';
+      }).join('') +
+      '</div>' +
+      '<div style="margin-top:10px;display:flex;gap:8px;align-items:center">' +
+      '<input id="scanGrams" type="number" min="1" step="1" value="100" style="width:90px;background:#141416;color:inherit;border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:8px;text-align:center;font:inherit">' +
+      '<span style="font-size:12.5px;opacity:.7">' + (en ? 'grams' : 'جرام') + '</span>' +
+      '<b id="scanCalc" style="margin-inline-start:auto;font-size:13.5px"></b></div>' +
+      '<div style="font-size:11.5px;opacity:.55;margin-top:8px">' + src + '</div>' +
+      '</div>';
+    scanMsg(html);
+    var g = document.querySelector('#scanGrams');
+    function paintCalc() {
+      var grams = parseFloat((g && g.value) || '0') || 0;
+      var k = grams / 100;
+      var out = document.querySelector('#scanCalc');
+      if (out) out.innerHTML = Math.round((v.kcal || 0) * k) + ' ' + (en ? 'kcal' : 'سعرة') +
+        ' · ' + (en ? 'P ' : 'ب ') + ((v.p || 0) * k).toFixed(1) +
+        ' · ' + (en ? 'C ' : 'ك ') + ((v.c || 0) * k).toFixed(1) +
+        ' · ' + (en ? 'F ' : 'د ') + ((v.f || 0) * k).toFixed(1);
+    }
+    if (g) g.addEventListener('input', paintCalc);
+    paintCalc();
+  }
+
+  function renderManual(code) {
+    var en = isEN();
+    scanMsg('<div style="padding:12px;border-radius:14px;background:#0B0B0C;border:1px solid rgba(219,33,38,.45)">' +
+      '<div style="font-size:13px;margin-bottom:8px">' + (en ? 'No usable data for this barcode. Enter it once, per 100 g:' : 'مفيش قيم صالحة للباركود ده. دخّلها مرة واحدة لكل ١٠٠ جرام:') + '</div>' +
+      '<input id="mnName" placeholder="' + (en ? 'Product name' : 'اسم المنتج') + '" style="width:100%;margin-bottom:6px;background:#141416;color:inherit;border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:9px;font:inherit">' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">' +
+      '<input id="mnK" type="number" placeholder="' + (en ? 'kcal' : 'سعرات') + '" style="background:#141416;color:inherit;border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:9px;font:inherit">' +
+      '<input id="mnP" type="number" placeholder="' + (en ? 'protein g' : 'بروتين جم') + '" style="background:#141416;color:inherit;border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:9px;font:inherit">' +
+      '<input id="mnC" type="number" placeholder="' + (en ? 'carbs g' : 'كارب جم') + '" style="background:#141416;color:inherit;border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:9px;font:inherit">' +
+      '<input id="mnF" type="number" placeholder="' + (en ? 'fat g' : 'دهون جم') + '" style="background:#141416;color:inherit;border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:9px;font:inherit">' +
+      '</div>' +
+      '<button id="mnSave" style="width:100%;margin-top:8px;background:#DB2126;color:#fff;border:0;border-radius:11px;padding:10px;font:inherit;font-weight:800;cursor:pointer">' + (en ? 'Save' : 'احفظ') + '</button>' +
+      '<div id="mnNote" style="font-size:11.5px;margin-top:6px;opacity:.7"></div></div>');
+    var b = document.querySelector('#mnSave');
+    if (b) b.addEventListener('click', function () {
+      var name = (document.querySelector('#mnName').value || '').trim();
+      var v = {
+        kcal: num(document.querySelector('#mnK').value),
+        p: num(document.querySelector('#mnP').value),
+        c: num(document.querySelector('#mnC').value),
+        f: num(document.querySelector('#mnF').value)
+      };
+      if (!name || !complete(v)) { scanMsg('<div style="color:#ff8a8a;font-size:13px">' + (en ? 'Fill the name and the four values.' : 'اكتب الاسم والأربع قيم.') + '</div>'); return; }
+      var calc = 4 * v.c + 4 * v.p + 9 * v.f;
+      var diff = v.kcal > 0 ? Math.abs(calc - v.kcal) / v.kcal : 0;
+      var m = readMap(MAN_KEY);
+      m[code] = { name: name, v: v, review: diff > 0.25, at: Date.now() };
+      writeMap(MAN_KEY, m);
+      renderScanResult(code, name, '', v, 'user');
+      if (diff > 0.25) {
+        var o = document.querySelector('#scanOut');
+        if (o) o.insertAdjacentHTML('beforeend', '<div style="font-size:12px;color:#ffb84d;margin-top:8px">' + (en ? 'Flagged for review: the calories do not match the macros.' : 'معلّمة للمراجعة: السعرات مش متسقة مع الماكروز.') + '</div>');
+      }
+    });
+  }
+
+  function scanLookup(raw) {
+    var code = String(raw || '').replace(/[^0-9]/g, '');
+    if (code.length < 8) { scanMsg('<div style="color:#ff8a8a;font-size:13px">' + (isEN() ? 'Enter a valid barcode.' : 'اكتب باركود صحيح.') + '</div>'); return; }
+    var man = readMap(MAN_KEY)[code];
+    if (man) { renderScanResult(code, man.name, '', man.v, 'user'); return; }
+    var cache = readMap(OFF_KEY)[code];
+    if (cache && cache.v) { renderScanResult(code, cache.name, cache.brand, cache.v, 'off'); return; }
+    scanMsg('<div style="font-size:13px;opacity:.75">' + (isEN() ? 'Looking it up…' : 'بيدوّر على المنتج…') + '</div>');
+    offFetch(code).then(function (d) {
+      if (!d || d.status !== 1 || !d.product) { renderManual(code); return; }
+      var p = d.product;
+      var v = offNumbers(p);
+      var nm = p.product_name_ar || p.product_name || '';
+      if (!nm) { renderManual(code); return; }
+      var cm = readMap(OFF_KEY);
+      cm[code] = { name: nm, brand: p.brands || '', v: v, at: Date.now() };
+      writeMap(OFF_KEY, cm);
+      if (!complete(v)) { renderManual(code); return; }
+      renderScanResult(code, nm, p.brands || '', v, 'off');
+    });
+  }
+
+  function renderScan() {
+    var host = document.querySelector('#view-add');
+    if (!host || document.querySelector('#scanBox')) return;
+    var en = isEN();
+    var box = document.createElement('div');
+    box.id = 'scanBox';
+    box.style.cssText = 'margin:12px 0 6px;padding:14px;border-radius:18px;background:#141416;border:1px solid rgba(255,255,255,.1)';
+    box.innerHTML =
+      '<div style="font-weight:800;font-size:14px;margin-bottom:8px">' + (en ? 'Packaged product by barcode' : 'منتج معلّب بالباركود') + '</div>' +
+      '<div style="display:flex;gap:8px">' +
+      '<input id="scanCode" dir="ltr" inputmode="numeric" placeholder="6223000350065" style="flex:1;min-width:0;background:#0B0B0C;color:inherit;border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:10px;font:inherit">' +
+      '<button id="scanGo" type="button" style="background:#DB2126;color:#fff;border:0;border-radius:12px;padding:10px 14px;font:inherit;font-weight:800;cursor:pointer">' + (en ? 'Look up' : 'هات البيانات') + '</button>' +
+      '</div>' +
+      '<div id="scanOut" style="margin-top:10px;font-size:13px;line-height:1.9"></div>';
+    var sb = host.querySelector('.searchbox');
+    if (sb) host.insertBefore(box, sb); else host.appendChild(box);
+    var go = box.querySelector('#scanGo'), inp = box.querySelector('#scanCode');
+    if (go) go.addEventListener('click', function () { scanLookup(inp.value); });
+    if (inp) inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') scanLookup(inp.value); });
+  }
+
   function init() {
     if (window.I18N) window.I18N.init();
     var d = new Date();
@@ -1067,6 +1232,7 @@
 
     fillProfile();
     renderCats(); renderRecents(); renderToday(); renderResults(); renderHome();
+    renderScan();
 
     /* الحاسبة الحية في الهيرو */
     var hp = S.profile || {};
@@ -1293,6 +1459,7 @@
   }
   init();
 })();
+
 
 
 
