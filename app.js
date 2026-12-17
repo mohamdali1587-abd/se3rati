@@ -278,8 +278,27 @@
     var age = parseInt($('#age').value, 10);
     var w = parseFloat($('#weight').value);
     var h = parseFloat($('#height').value);
+    if (!(age > 0)) age = 30;
+    if (!(w > 0)) w = 75;
+    if (!(h > 0)) h = 175;
     var act = parseFloat($('#act').value) || 1.375;
-    var ok = age >= 12 && age <= 90 && w >= 30 && w <= 250 && h >= 120 && h <= 220;
+    var note = $('#calcNote');
+    if (!note) {
+      var rGoalEl = $('#rGoal');
+      if (rGoalEl) {
+        note = document.createElement('p');
+        note.id = 'calcNote';
+        note.style.cssText = 'margin:10px 2px 0;font-size:12.5px;line-height:1.7;opacity:.72';
+        var box = rGoalEl.closest('div').parentNode;
+        box.parentNode.insertBefore(note, box.nextSibling);
+      }
+    }
+    if (age < 18) {
+      if (note) note.textContent = 'الحاسبة دي للبالغين ١٨ سنة أو أكتر. لو السن أقل من ١٨، احتياجك لازم يتحدد مع طبيب أو أخصائي تغذية.';
+      return null;
+    }
+    if (note) note.textContent = 'الأرقام دي تقديرية وبتتحسب بمعادلة Mifflin-St Jeor، وبتتظبط كل ما تغيّر أي خانة.';
+    var ok = age <= 90 && w >= 30 && w <= 250 && h >= 120 && h <= 220;
     if (!ok) return null;
     var bmr = 10 * w + 6.25 * h - 5 * age + (csex === 'm' ? 5 : -161);
     var tdee = bmr * act;
@@ -311,7 +330,15 @@
   }
   function fillProfile() {
     var p = S.profile;
-    if (!p) return;
+    if (!p) {
+      if (!$('#age').value) $('#age').value = '30';
+      if (!$('#weight').value) $('#weight').value = '75';
+      if (!$('#height').value) $('#height').value = '175';
+      if (!$('#act').value) $('#act').value = '1.375';
+      if ($('#pk') && !$('#pk').value) $('#pk').value = '2';
+      if ($('#fk') && !$('#fk').value) $('#fk').value = '0.8';
+      return;
+    }
     csex = p.sex || 'm';
     cgoal = p.goal || 'cut';
     $('#age').value = p.age || '';
@@ -1006,3 +1033,4 @@
   }
   init();
 })();
+
