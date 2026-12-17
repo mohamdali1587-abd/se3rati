@@ -957,5 +957,41 @@ nav.tabs button{font-size:9.8px}
 <script src="gate.js"></script>
 <script src="guide.js"></script>
 <script src="app.js"></script>
+<script>
+/* فتح قسم مباشرة من اللينك: ?view=pricing أو #pricing.
+   بيشتغل حتى لو نسخة app.js القديمة لسه في الكاش، وبيسيب أقسام الكود المقفولة زي ما هي. */
+(function () {
+  function pick() {
+    var v = '';
+    var q = (location.search || '').replace(/^\?/, '').split('&');
+    for (var i = 0; i < q.length; i++) {
+      var p = q[i].split('=');
+      if (p[0] === 'view') v = decodeURIComponent(p[1] || '');
+    }
+    if (!v && location.hash) v = location.hash.replace('#', '');
+    return v;
+  }
+  function go() {
+    var v = pick();
+    var pub = ['home', 'add', 'calc', 'pricing', 'guide'];
+    if (pub.indexOf(v) < 0) {
+      if (v && window.__se3ratiTab) { try { window.__se3ratiTab(v); } catch (e) { } }
+      return;
+    }
+    var sec = document.getElementById('view-' + v);
+    if (!sec) return;
+    var all = document.querySelectorAll('main > section');
+    for (var i = 0; i < all.length; i++) all[i].classList.toggle('hidden', all[i].id !== 'view-' + v);
+    var tabs = document.querySelectorAll('nav.tabs button');
+    for (var j = 0; j < tabs.length; j++) tabs[j].classList.toggle('on', tabs[j].getAttribute('data-tab') === v);
+    window.scrollTo(0, 0);
+  }
+  function boot() { setTimeout(go, 0); setTimeout(go, 500); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+
 </body>
 </html>
+
