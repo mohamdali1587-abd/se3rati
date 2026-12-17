@@ -13,7 +13,7 @@
   var CATS = ['مصري', 'بروتين', 'نشويات', 'خضار وفاكهة', 'ألبان', 'مكسرات وزيوت', 'مشروبات', 'عالمي'];
 
   /* إعدادات المحتوى المجاني — الرقمين دول بس اللي بيتغيروا من مكان واحد */
-  var FREE = { FOODS: 20, CALCS: 3 };
+  var FREE = { FOODS: 20, CALCS: 3, WA_PRIMARY: false };
 
   var INTRO_KEY = 'se3rati.intro.v1';
 
@@ -428,7 +428,9 @@
       el.id = 'waShare';
       el.target = '_blank';
       el.rel = 'noopener';
-      el.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:8px;margin:12px 2px 0;padding:12px 16px;border-radius:14px;border:1px solid rgba(255,255,255,.16);color:inherit;text-decoration:none;font-weight:700;font-size:14px;background:rgba(255,255,255,.03)';
+      el.style.cssText = FREE.WA_PRIMARY
+        ? 'display:flex;align-items:center;justify-content:center;gap:8px;margin:12px 2px 0;padding:14px 18px;border-radius:14px;border:0;background:#DB2126;color:#fff;text-decoration:none;font-weight:800;font-size:15px'
+        : 'display:flex;align-items:center;justify-content:center;gap:8px;margin:12px 2px 0;padding:12px 16px;border-radius:14px;border:1px solid rgba(255,255,255,.16);color:inherit;text-decoration:none;font-weight:700;font-size:14px;background:rgba(255,255,255,.03)';
       box.parentNode.insertBefore(el, box.nextSibling);
     }
     el.textContent = isEN() ? 'Send your result on WhatsApp' : 'ابعت نتيجتك على واتساب';
@@ -1153,4 +1155,5 @@
   }
   init();
 })();
+
 
