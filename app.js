@@ -376,14 +376,27 @@
     fieldErr('#fk', errs['#fk'] || '');
     return { ok: !miss.length && !Object.keys(errs).length, miss: miss, errs: errs };
   }
+  var __numBox = null;
+  function resultsBox() {
+    if (__numBox && document.body.contains(__numBox)) return __numBox;
+    var g = $('#rBmr');
+    if (!g) return null;
+    __numBox = g.closest('div').parentNode;
+    return __numBox;
+  }
   function renderCalc() {
     var noteEl = calcNoteEl();
     var v = validateCalc();
     if (!v.ok) {
-      ['#rBmr', '#rTdee', '#rGoal', '#rP', '#rC', '#rF'].forEach(function (s) { var e = $(s); if (e) e.textContent = ''; });
+      var nb = resultsBox();
+      if (nb) nb.style.display = 'none';
+      var wa0 = $('#waShare');
+      if (wa0) wa0.style.display = 'none';
       if (noteEl) noteEl.textContent = (isEN() ? 'Complete your data to see results: ' : 'كمّل بياناتك عشان تطلع النتيجة: ') + v.miss.join(isEN() ? ', ' : '، ');
       return;
     }
+    var nb2 = resultsBox();
+    if (nb2) nb2.style.display = '';
     var r = computeCalc();
     if (r && !licensed() && calcCount() >= FREE.CALCS) {
       ['#rBmr', '#rTdee', '#rGoal', '#rP', '#rC', '#rF'].forEach(function (s) { var e = $(s); if (e) e.textContent = '—'; });
@@ -516,7 +529,7 @@
       '<p style="margin:0 0 10px;font-size:13.5px;line-height:1.9;opacity:.85">' +
       (isEN()
         ? 'Coach Gado: 12 years of training, more than 500 clients, NASM and ISSA certified.'
-        : '<span dir="rtl">Coach Gado: 12 سنة تدريب، أكثر من 500 عميل، شهادات NASM وISSA.</span>') + '</p>' +
+        : '<bdi dir="rtl">Coach Gado</bdi>: <bdi>12</bdi> سنة تدريب، أكثر من <bdi>500</bdi> عميل، شهادات <bdi dir="ltr">NASM</bdi> و<bdi dir="ltr">ISSA</bdi>.') + '</p>' +
       '<p style="margin:0;font-size:13px;line-height:1.9;opacity:.7">' +
       (isEN()
         ? 'The app is built on the same method he uses with his clients: know your number first, then build the system around it.'
