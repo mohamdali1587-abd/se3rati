@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>طلبات الشراء — اعرف جسمك</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;background:#0B0B0C;color:#f4f4f5;font-family:Cairo,system-ui,-apple-system,sans-serif}
+  #boot{max-width:720px;margin:60px auto;padding:0 18px;font-size:15px;line-height:1.9;opacity:.8}
+</style>
+</head>
+<body>
+<div id="boot">بتحميل صفحة الطلبات…</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* اعرف جسمك — صفحة طلبات الشراء (للأدمن فقط).
+   الوصول: افتح نفس اللينك وضيف #admin في الآخر. مفيش أي مفتاح سري هنا:
+   كل الصلاحيات متحددة على Supabase بالـRLS حسب إيميل الحساب المسجّل. */
+(function () {
+  'use strict';
+  var URL = 'https://glvkkbqtgwfezurkbmek.supabase.co';
+  var KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdsdmtrYnF0Z3dmZXp1cmtibWVrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQxNjM4OTAsImV4cCI6MjEwOTczOTg5MH0.5yu6-kfwmbTnQ57w4LbutNzVEBZSRSly86v68YJAW88';
+  var ADMIN_EMAIL = 'mohamd.ali1587@gmail.com';
+  var client = null, rows = [], filter = 'pending', busy = false;
+
+  function sb() {
+    if (!client && window.supabase && window.supabase.createClient) {
+      try {
+        client = window.supabase.createClient(URL, KEY, {
+          auth: { storageKey: 'sb-glvkkbqtgwfezurkbmek-auth-token', persistSession: true, autoRefreshToken: true }
+        });
+      } catch (e) { client = null; }
+    }
+    return client;
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+
+  function fmtDate(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    return d.toLocaleString('ar-EG', { timeZone: 'Africa/Cairo', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  }
+
+  function planLabel(p) {
+    if (p === 'founders') return 'المؤسسين · ٣٩٩';
+    if (p === 'standard' || p === 'basic') return 'العادي · ٧٩٩';
+    return esc(p);
+  }
+
+  function statusLabel(s) {
+    if (s === 'verified') return 'مؤكد';
+    if (s === 'rejected') return 'مرفوض';
+    return 'قيد المراجعة';
+  }
+
+  function statusColor(s) {
+    if (s === 'verified') return '#1f9d55';
+    if (s === 'rejected') return '#DB2126';
+    return '#c98a00';
+  }
+
+  function shell() {
+    var d = document.createElement('div');
+    d.id = 'adminPage';
+    d.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#0B0B0C;color:#f4f4f5;overflow:auto;direction:rtl;font-family:Cairo,system-ui,-apple-system,sans-serif;padding:18px 16px 40px';
+    d.innerHTML =
+      '<div style="max-width:720px;margin:0 auto">' +
+      '<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">' +
+      '<div style="font-weight:900;font-size:20px;flex:1">طلبات الشراء</div>' +
+      '<button id="admRefresh" style="background:#141416;color:#f4f4f5;border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:9px 14px;font:inherit;font-weight:700;cursor:pointer">تحديث</button>' +
+      '<button id="admClose" style="background:transparent;color:#f4f4f5;border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:9px 12px;font:inherit;cursor:pointer">إغلاق</button>' +
+      '</div>' +
+      '<div id="admFilters" style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">' +
+      '<button data-f="pending" class="admf">قيد المراجعة</button>' +
+      '<button data-f="verified" class="admf">مؤكد</button>' +
+      '<button data-f="rejected" class="admf">مرفوض</button>' +
+      '<button data-f="all" class="admf">الكل</button>' +
+      '</div>' +
+      '<div id="admMsg" style="font-size:13.5px;line-height:1.9;opacity:.8;margin-bottom:12px"></div>' +
+      '<div id="admList"></div>' +
+      '</div>';
+    document.body.appendChild(d);
+
+    var st = document.createElement('style');
+    st.textContent = '#adminPage .admf{background:#141416;color:#f4f4f5;border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:8px 14px;font:inherit;font-size:13px;cursor:pointer}#adminPage .admf.on{background:#DB2126;border-color:#DB2126;font-weight:800}#adminPage .admrow{background:#141416;border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:14px;margin-bottom:12px}#adminPage .admk{font-size:12.5px;opacity:.62;margin-top:2px}#adminPage .admbtn{background:#DB2126;color:#fff;border:0;border-radius:12px;padding:10px 16px;font:inherit;font-weight:800;cursor:pointer}#adminPage .admbtn.ghost{background:transparent;border:1px solid rgba(255,255,255,.2);font-weight:700}#adminPage a{color:#ff8a8a}';
+    document.head.appendChild(st);
+
+    d.querySelector('#admClose').addEventListener('click', function () {
+      if (history.replaceState) history.replaceState(null, '', location.pathname + location.search);
+      d.remove();
+    });
+    d.querySelector('#admRefresh').addEventListener('click', function () { load(); });
+    d.querySelectorAll('.admf').forEach(function (b) {
+      b.addEventListener('click', function () {
+        filter = b.getAttribute('data-f');
+        paintFilters();
+        paint();
+      });
+    });
+  }
+
+  function paintFilters() {
+    var d = document.getElementById('adminPage');
+    if (!d) return;
+    d.querySelectorAll('.admf').forEach(function (b) {
+      b.classList.toggle('on', b.getAttribute('data-f') === filter);
+    });
+  }
+
+  function msg(t) {
+    var m = document.getElementById('admMsg');
+    if (m) m.innerHTML = t;
+  }
+
+  function paint() {
+    var list = document.getElementById('admList');
+    if (!list) return;
+    var shown = rows.filter(function (r) { return filter === 'all' || (r.status || 'pending') === filter; });
+    if (!rows.length) {
+      list.innerHTML = '<div style="opacity:.7;font-size:14px;line-height:1.9">مفيش طلبات لسه.</div>';
+      return;
+    }
+    if (!shown.length) {
+      list.innerHTML = '<div style="opacity:.7;font-size:14px;line-height:1.9">مفيش طلبات في القسم ده.</div>';
+      return;
+    }
+    list.innerHTML = shown.map(function (r) {
+      var id = esc(r.id);
+      var phone = String(r.phone || '').replace(/[^0-9]/g, '');
+      var wa = phone ? 'https://wa.me/2' + phone.replace(/^0/, '') : '';
+      var act = (r.status || 'pending') === 'pending'
+        ? '<button class="admbtn" data-ok="' + id + '">تأكيد الدفع</button> ' +
+          '<button class="admbtn ghost" data-no="' + id + '">رفض</button> '
+        : '';
+      return '<div class="admrow">' +
+        '<div style="display:flex;align-items:center;gap:10px">' +
+        '<div style="font-weight:900;font-size:16px;flex:1">' + esc(r.name) + '</div>' +
+        '<div style="font-size:12px;font-weight:800;color:' + statusColor(r.status) + '">' + statusLabel(r.status) + '</div>' +
+        '</div>' +
+        '<div class="admk" dir="ltr" style="text-align:right">' + esc(r.phone) + (wa ? ' · <a href="' + wa + '" target="_blank" rel="noopener">واتساب</a>' : '') + '</div>' +
+        '<div class="admk">' + planLabel(r.plan) + ' جنيه · ' + fmtDate(r.created_at) + '</div>' +
+        (r.tx_ref ? '<div class="admk" dir="ltr" style="text-align:right">مرجع: ' + esc(r.tx_ref) + '</div>' : '') +
+        (r.notes ? '<div class="admk">ملاحظات: ' + esc(r.notes) + '</div>' : '') +
+        '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">' +
+        '<button class="admbtn ghost" data-receipt="' + esc(r.receipt_path) + '">افتح الإيصال</button>' +
+        act +
+        '</div>' +
+        '</div>';
+    }).join('');
+
+    list.querySelectorAll('[data-ok]').forEach(function (b) {
+      b.addEventListener('click', function () { setStatus(b.getAttribute('data-ok'), 'verified'); });
+    });
+    list.querySelectorAll('[data-no]').forEach(function (b) {
+      b.addEventListener('click', function () { setStatus(b.getAttribute('data-no'), 'rejected'); });
+    });
+    list.querySelectorAll('[data-receipt]').forEach(function (b) {
+      b.addEventListener('click', function () { openReceipt(b.getAttribute('data-receipt')); });
+    });
+  }
+
+  function load() {
+    var c = sb();
+    if (!c) { msg('مفيش اتصال بالسيرفر. جرّب تحدّث الصفحة.'); return; }
+    msg('بتحميل الطلبات…');
+    c.auth.getSession().then(function (r) {
+      var s = r && r.data && r.data.session;
+      if (!s) {
+        msg('لازم تسجّل دخول الأول من التطبيق، وبعدها افتح <b>#admin</b> تاني.');
+        return;
+      }
+      var email = (s.user && s.user.email) || '';
+      if (email.toLowerCase() !== ADMIN_EMAIL) {
+        msg('الحساب اللي فاتح بيه دلوقتي: <b dir="ltr">' + esc(email) + '</b> — ده مش حساب الأدمن، فمش هتشوف طلبات.');
+        return;
+      }
+      c.from('se3rati_orders').select('*').order('created_at', { ascending: false }).then(function (res) {
+        if (res.error) { msg('حصل خطأ في القراءة: ' + esc(res.error.message)); return; }
+        rows = res.data || [];
+        var p = rows.filter(function (x) { return (x.status || 'pending') === 'pending'; }).length;
+        msg('إجمالي الطلبات: <b>' + rows.length + '</b> · قيد المراجعة: <b>' + p + '</b>');
+        paintFilters();
+        paint();
+      }, function (e) { msg('حصل خطأ في الاتصال: ' + esc(String(e))); });
+    });
+  }
+
+  function setStatus(id, status) {
+    if (busy) return;
+    var c = sb();
+    if (!c) return;
+    busy = true;
+    c.from('se3rati_orders').update({ status: status }).eq('id', id).select('id,status').then(function (res) {
+      busy = false;
+      if (res.error) { msg('التحديث مرفوض: ' + esc(res.error.message)); return; }
+      if (!res.data || !res.data.length) { msg('التحديث ماوصلش لأي صف — الحساب ده مش أدمن.'); return; }
+      rows = rows.map(function (r) { return r.id === id ? Object.assign({}, r, { status: status }) : r; });
+      var p = rows.filter(function (x) { return (x.status || 'pending') === 'pending'; }).length;
+      msg('اتحدّث الطلب. قيد المراجعة دلوقتي: <b>' + p + '</b>');
+      paint();
+    }, function (e) { busy = false; msg('حصل خطأ: ' + esc(String(e))); });
+  }
+
+  function openReceipt(path) {
+    if (!path) return;
+    var c = sb();
+    if (!c) return;
+    c.storage.from('se3rati-receipts').createSignedUrl(path, 3600).then(function (r) {
+      if (r.error || !r.data || !r.data.signedUrl) { msg('مش قادر أفتح الإيصال: ' + esc((r.error && r.error.message) || 'خطأ')); return; }
+      window.open(r.data.signedUrl, '_blank', 'noopener');
+    }, function (e) { msg('مش قادر أفتح الإيصال: ' + esc(String(e))); });
+  }
+
+  function open() {
+    if (document.getElementById('adminPage')) return;
+    shell();
+    paintFilters();
+    load();
+  }
+
+  function boot() {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', open);
+    else open();
+  }
+
+  window.addEventListener('hashchange', boot);
+  boot();
+
+  window.SE3RATI_ADMIN = {
+    render: function (data) { rows = data || []; filter = 'all'; paintFilters(); paint(); },
+    open: open
+  };
+})();
+
+</script>
+</body>
+</html>
