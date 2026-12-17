@@ -1,4 +1,4 @@
-/* سعراتي — طبقة البيانات والحساب.
+/* اعرف جسمك — طبقة البيانات والحساب.
    الوضع الحالي: حسابات حقيقية على Supabase (مشروع Coach Gado) + نسخة محلية للعمل أوفلاين.
    الجداول: se3rati_profiles / se3rati_meals / se3rati_progress / se3rati_academy — كلها RLS على صف المستخدم نفسه. */
 window.STORE = (function () {
