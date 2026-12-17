@@ -116,9 +116,11 @@ footer .sig{margin-top:14px;font-size:12px;color:#6F6F78}
 /* ============================================================
    غيّر من هنا وبس: السعر ورقم الواتساب والرسالة
    ============================================================ */
-var PRICE = "299";                    /* السعر بالجنيه */
-var PHONE = "201026666802";           /* رقم الواتساب بصيغة دولية */
-var MSG   = "عايز أشتري تطبيق سعراتي";
+var PRICE = "399";                    /* سعر عرض المؤسسين */
+var PRICE_FULL = "799";               /* السعر العادي بعد أول 10 */
+var APP = "https://mohamdali1587-abd.github.io/se3rati/#pricing"; /* فورم الطلب جوه التطبيق */
+var PHONE = "201026666802";           /* رقم الواتساب للأسئلة */
+var MSG   = "عندي سؤال عن تطبيق اعرف جسمك";
 /* ============================================================ */
 </script>
 
@@ -136,10 +138,11 @@ var MSG   = "عايز أشتري تطبيق سعراتي";
     <div class="price-card">
       <div class="price-row">
         <div class="price"><span class="num" data-price></span><small>جنيه</small></div>
-        <div class="pay">الدفع فودافون كاش</div>
+        <div class="pay">إنستاباي أو فودافون كاش</div>
       </div>
-      <a class="cta" data-wa href="#">اطلب دلوقتي على واتساب</a>
-      <p class="under">تبعتلنا على واتساب، تحوّل، وتبعته صورة التحويل، ويوصلك كود الدخول.</p>
+      <p class="under">عرض المؤسسين لأول ١٠ مشتركين بس، وبعدهم السعر العادي <span class="num">799</span> جنيه. وصول ١٢ شهر من تاريخ التفعيل.</p>
+      <a class="cta" data-app href="#">اطلب دلوقتي</a>
+      <p class="under">بتعبّي بياناتك وتبعته صورة التحويل، وبنراجع الطلب ونتواصل معاك على الواتساب.</p>
     </div>
 
     <div class="hero-shot">
@@ -228,11 +231,20 @@ var MSG   = "عايز أشتري تطبيق سعراتي";
 
   <section id="buy">
     <div class="final">
-      <h2>تفتح التطبيق دلوقتي</h2>
-      <p>سعر واحد، دفعة واحدة، من غير اشتراك شهري.</p>
-      <p style="font-size:22px;font-weight:900;color:var(--red);margin:8px 0 2px"><span class="num" data-price></span> جنيه</p>
-      <a class="cta" data-wa href="#">اطلب دلوقتي على واتساب</a>
-      <p class="under">الدفع فودافون كاش. كود الدخول يوصلك على نفس الواتساب.</p>
+      <h2>اختار خطتك</h2>
+      <p>سعر واحد، دفعة واحدة، من غير تجديد تلقائي. وصول ١٢ شهر من تاريخ التفعيل.</p>
+      <div style="margin:14px 0 6px;padding:14px;border-radius:16px;border:1px solid rgba(219,33,38,.5);background:rgba(219,33,38,.08);text-align:right">
+        <div style="font-size:12px;font-weight:800;color:var(--red);margin-bottom:6px">عرض المؤسسين · أول ١٠ مشتركين بس</div>
+        <div style="font-size:22px;font-weight:900"><span class="num">399</span> جنيه <s style="font-size:14px;opacity:.55;font-weight:700;margin-inline-start:8px">799</s></div>
+      </div>
+      <div style="margin:0 0 10px;padding:14px;border-radius:16px;border:1px solid rgba(255,255,255,.14);text-align:right">
+        <div style="font-size:12px;font-weight:800;opacity:.7;margin-bottom:6px">السعر العادي</div>
+        <div style="font-size:22px;font-weight:900"><span class="num">799</span> جنيه</div>
+      </div>
+      <p style="font-size:13px;line-height:1.9;opacity:.8;margin:10px 0 0">الدفع إنستاباي أو فودافون كاش على <b class="num" dir="ltr">01090799690</b>، وبعد التحويل ابعتلنا صورة الإيصال من الفورم.</p>
+      <a class="cta" data-app href="#">اطلب من هنا</a>
+      <p class="under">خدمة عملاء معاك خطوة بخطوة على الواتساب، وبياناتك في حسابك محدش بيشوفها غيرك.</p>
+      <p class="under" style="opacity:.7">الأسعار نهائية وبتتدفع مرة واحدة. مفيش بوابة دفع في التطبيق: بتبعتلنا صورة التحويل وبنأكد الدفع معاك قبل ما الكود يتفعّل.</p>
     </div>
   </section>
 
@@ -245,7 +257,7 @@ var MSG   = "عايز أشتري تطبيق سعراتي";
 <div class="sticky">
   <div class="row">
     <div class="p"><span class="num" data-price></span><small>جنيه</small></div>
-    <a class="cta" data-wa href="#">اطلب دلوقتي</a>
+    <a class="cta" data-app href="#">اطلب دلوقتي</a>
   </div>
 </div>
 
@@ -254,9 +266,12 @@ var MSG   = "عايز أشتري تطبيق سعراتي";
   var wa = "https://wa.me/" + PHONE + "?text=" + encodeURIComponent(MSG);
   var nodes = document.querySelectorAll("[data-price]");
   for (var i=0;i<nodes.length;i++) nodes[i].textContent = PRICE;
+  var apps = document.querySelectorAll("[data-app]");
+  for (var k=0;k<apps.length;k++){ apps[k].href = APP; }
   var links = document.querySelectorAll("[data-wa]");
   for (var j=0;j<links.length;j++){ links[j].href = wa; links[j].target = "_blank"; links[j].rel = "noopener"; }
 })();
 </script>
 </body>
 </html>
+
