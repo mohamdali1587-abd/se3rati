@@ -296,28 +296,7 @@
     var age = parseInt($('#age').value, 10);
     var w = parseFloat($('#weight').value);
     var h = parseFloat($('#height').value);
-    if (!(age > 0)) age = 30;
-    if (!(w > 0)) w = 75;
-    if (!(h > 0)) h = 175;
     var act = parseFloat($('#act').value) || 1.375;
-    var note = $('#calcNote');
-    if (!note) {
-      var rGoalEl = $('#rGoal');
-      if (rGoalEl) {
-        note = document.createElement('p');
-        note.id = 'calcNote';
-        note.style.cssText = 'margin:10px 2px 0;font-size:12.5px;line-height:1.7;opacity:.72';
-        var box = rGoalEl.closest('div').parentNode;
-        box.parentNode.insertBefore(note, box.nextSibling);
-      }
-    }
-    if (age < 18) {
-      if (note) note.textContent = 'الحاسبة دي للبالغين ١٨ سنة أو أكتر. لو السن أقل من ١٨، احتياجك لازم يتحدد مع طبيب أو أخصائي تغذية.';
-      return null;
-    }
-    if (note) note.textContent = 'الأرقام دي تقديرية وبتتحسب بمعادلة Mifflin-St Jeor، وبتتظبط كل ما تغيّر أي خانة.';
-    var ok = age <= 90 && w >= 30 && w <= 250 && h >= 120 && h <= 220;
-    if (!ok) return null;
     var bmr = 10 * w + 6.25 * h - 5 * age + (csex === 'm' ? 5 : -161);
     var tdee = bmr * act;
     var kcal = cgoal === 'cut' ? tdee * 0.85 : cgoal === 'bulk' ? tdee * 1.10 : tdee;
@@ -341,9 +320,70 @@
       sessionStorage.setItem('se3rati.calc.counted', '1');
     } catch (e) {}
   }
+  function calcNoteEl() {
+    var n = $('#calcNote');
+    if (!n) {
+      var rGoalEl = $('#rGoal');
+      if (rGoalEl) {
+        n = document.createElement('p');
+        n.id = 'calcNote';
+        n.style.cssText = 'margin:10px 2px 0;font-size:12.5px;line-height:1.8;opacity:.78';
+        var box = rGoalEl.closest('div').parentNode;
+        box.parentNode.insertBefore(n, box.nextSibling);
+      }
+    }
+    return n;
+  }
+  function fieldErr(id, msg) {
+    var el = $(id);
+    if (!el) return;
+    var holder = el.closest('label') || el.parentNode;
+    var e = holder.querySelector('.ferr');
+    if (!e) {
+      e = document.createElement('em');
+      e.className = 'ferr';
+      e.style.cssText = 'display:block;margin-top:5px;font-size:11.5px;font-style:normal;color:#ff8a8a';
+      holder.appendChild(e);
+    }
+    e.textContent = msg || '';
+    e.style.display = msg ? 'block' : 'none';
+    el.style.borderColor = msg ? '#DB2126' : '';
+  }
+  function validateCalc() {
+    var miss = [], errs = {};
+    var age = parseFloat(($('#age') || {}).value);
+    var w = parseFloat(($('#weight') || {}).value);
+    var h = parseFloat(($('#height') || {}).value);
+    var pk = parseFloat(($('#pk') || {}).value);
+    var fk = parseFloat(($('#fk') || {}).value);
+    var act = parseFloat(($('#act') || {}).value);
+    if (!(age > 0)) { miss.push(isEN() ? 'age' : 'السن'); errs['#age'] = isEN() ? 'Required' : 'الخانة دي مطلوبة'; }
+    else if (age < 18 || age > 80) errs['#age'] = isEN() ? 'Age must be 18 to 80' : 'السن لازم يكون بين ١٨ و٨٠ سنة';
+    if (!(w > 0)) { miss.push(isEN() ? 'weight' : 'الوزن'); errs['#weight'] = isEN() ? 'Required' : 'الخانة دي مطلوبة'; }
+    else if (w < 30 || w > 250) errs['#weight'] = isEN() ? 'Weight must be 30 to 250 kg' : 'الوزن لازم يكون بين ٣٠ و٢٥٠ كجم';
+    if (!(h > 0)) { miss.push(isEN() ? 'height' : 'الطول'); errs['#height'] = isEN() ? 'Required' : 'الخانة دي مطلوبة'; }
+    else if (h < 120 || h > 220) errs['#height'] = isEN() ? 'Height must be 120 to 220 cm' : 'الطول لازم يكون بين ١٢٠ و٢٢٠ سم';
+    if (!(act > 0)) miss.push(isEN() ? 'activity' : 'مستوى الحركة');
+    if (!(pk > 0)) { miss.push(isEN() ? 'protein' : 'البروتين'); errs['#pk'] = isEN() ? 'Required' : 'الخانة دي مطلوبة'; }
+    else if (pk < 0.8 || pk > 3.5) errs['#pk'] = isEN() ? 'Protein 0.8 to 3.5 g/kg' : 'البروتين بين ٠.٨ و٣.٥ غ/كجم';
+    if (!(fk > 0)) { miss.push(isEN() ? 'fats' : 'الدهون'); errs['#fk'] = isEN() ? 'Required' : 'الخانة دي مطلوبة'; }
+    else if (fk < 0.4 || fk > 2) errs['#fk'] = isEN() ? 'Fats 0.4 to 2 g/kg' : 'الدهون بين ٠.٤ و٢ غ/كجم';
+    fieldErr('#age', errs['#age'] || '');
+    fieldErr('#weight', errs['#weight'] || '');
+    fieldErr('#height', errs['#height'] || '');
+    fieldErr('#pk', errs['#pk'] || '');
+    fieldErr('#fk', errs['#fk'] || '');
+    return { ok: !miss.length && !Object.keys(errs).length, miss: miss, errs: errs };
+  }
   function renderCalc() {
+    var noteEl = calcNoteEl();
+    var v = validateCalc();
+    if (!v.ok) {
+      ['#rBmr', '#rTdee', '#rGoal', '#rP', '#rC', '#rF'].forEach(function (s) { var e = $(s); if (e) e.textContent = ''; });
+      if (noteEl) noteEl.textContent = (isEN() ? 'Complete your data to see results: ' : 'كمّل بياناتك عشان تطلع النتيجة: ') + v.miss.join(isEN() ? ', ' : '، ');
+      return;
+    }
     var r = computeCalc();
-    var noteEl = $('#calcNote');
     if (r && !licensed() && calcCount() >= FREE.CALCS) {
       ['#rBmr', '#rTdee', '#rGoal', '#rP', '#rC', '#rF'].forEach(function (s) { var e = $(s); if (e) e.textContent = '—'; });
       if (noteEl) {
@@ -366,19 +406,14 @@
     $('#rP').textContent = fmt(r.p);
     $('#rC').textContent = fmt(r.c);
     $('#rF').textContent = fmt(r.f);
+    if (noteEl) noteEl.textContent = isEN()
+      ? 'These numbers are estimates (Mifflin-St Jeor) and update with every change.'
+      : 'الأرقام دي تقديرية بمعادلة Mifflin-St Jeor، وبتتحدّث مع أي تغيير.';
     if (!licensed()) bumpCalcOnce();
   }
   function fillProfile() {
     var p = S.profile;
-    if (!p) {
-      if (!$('#age').value) $('#age').value = '30';
-      if (!$('#weight').value) $('#weight').value = '75';
-      if (!$('#height').value) $('#height').value = '175';
-      if (!$('#act').value) $('#act').value = '1.375';
-      if ($('#pk') && !$('#pk').value) $('#pk').value = '2';
-      if ($('#fk') && !$('#fk').value) $('#fk').value = '0.8';
-      return;
-    }
+    if (!p) return;
     csex = p.sex || 'm';
     cgoal = p.goal || 'cut';
     $('#age').value = p.age || '';
