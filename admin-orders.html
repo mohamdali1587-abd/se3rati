@@ -175,7 +175,7 @@
     c.auth.getSession().then(function (r) {
       var s = r && r.data && r.data.session;
       if (!s) {
-        msg('لازم تسجّل دخول الأول من التطبيق، وبعدها افتح <b>#admin</b> تاني.');
+        msg('لازم تسجّل دخول الأول من التطبيق (بحساب الأدمن)، وبعدها ارجع للصفحة دي واضغط تحديث.');
         return;
       }
       var email = (s.user && s.user.email) || '';
