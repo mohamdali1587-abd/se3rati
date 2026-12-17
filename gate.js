@@ -14,10 +14,6 @@ window.LICENSE = (function () {
     anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdsdmtrYnF0Z3dmZXp1cmtibWVrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQxNjM4OTAsImV4cCI6MjEwOTczOTg5MH0.5yu6-kfwmbTnQ57w4LbutNzVEBZSRSly86v68YJAW88',
     rpc: 'se3rati_activate',
     whatsapp: '201026666802',
-    demo: {
-      'SE3RATI-DEMO-01': 'محمد تجريبي',
-      'SE3RATI-DEMO-02': 'أحمد تجريبي'
-    }
   };
 
   var LKEY = 'se3rati.lic.v1';
@@ -103,13 +99,7 @@ window.LICENSE = (function () {
     setTimeout(hide, 700);
   }
 
-  function activateLocal(code) {
-    var k = Object.keys(CFG.demo);
-    for (var i = 0; i < k.length; i++) {
-      if (k[i].toUpperCase() === code) return { ok: true, name: CFG.demo[k[i]] };
-    }
-    return { ok: false, error: 'invalid' };
-  }
+
 
   function token() {
     try {
@@ -167,3 +157,4 @@ window.LICENSE = (function () {
     config: CFG, lic: lic, device: deviceId, isOn: isOn, paintBadge: paintBadge
   };
 })();
+
