@@ -1,4 +1,4 @@
-var CACHE = "se3rati-v16";
+var CACHE = "se3rati-v17";
 var ASSETS = ['./', 'index.html', 'app.js', 'i18n.js', 'academy-data.js', 'store.js', 'gate.js', 'guide.js', 'foods.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
 self.addEventListener('install', function (e) {
   self.skipWaiting();
@@ -21,3 +21,4 @@ self.addEventListener('fetch', function (e) {
     }).catch(function () { return caches.match('index.html'); });
   }));
 });
+
