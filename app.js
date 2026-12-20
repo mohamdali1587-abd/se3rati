@@ -9,7 +9,7 @@
   var EN_MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   function T(k) { return window.I18N ? window.I18N.T(k) : k; }
   function isEN() { return !!(window.I18N && window.I18N.isEN()); }
-  function fname(f) { return (isEN() && f.en) ? f.en : f.ar; }
+  function fname(f) { return (isEN() && f.en) ? f.en : (f.ar || f.en); }
   var CATS = ['مصري', 'بروتين', 'نشويات', 'خضار وفاكهة', 'ألبان', 'مكسرات وزيوت', 'مشروبات', 'عالمي'];
 
   /* إعدادات المحتوى المجاني — الرقمين دول بس اللي بيتغيروا من مكان واحد */
@@ -155,7 +155,7 @@
   }
   function foodRow(f) {
     var nm = fname(f);
-    var alt = (isEN() && f.en) ? f.ar : f.en;
+    var alt = (isEN() && f.en) ? (f.ar || '') : (f.en || '');
     if (!licensed() && !openFoodIds()[f.id]) {
       return '<li data-fid="' + f.id + '" data-locked="1">' +
         '<div class="fi"><b>' + nm + '</b><span>' + (alt || '') + '</span>' +
@@ -189,10 +189,15 @@
       if (q) { var d = score(a, q) - score(b, q); if (d) return d; }
       return (b.pop ? 1 : 0) - (a.pop ? 1 : 0);
     });
+    var totalHits = out.length;
+    if (!q && out.length > 60) out = out.slice(0, 60);
     $('#recentsWrap').classList.toggle('hidden', !!q || !(S.recents || []).length);
     $('#results').innerHTML = out.length
       ? out.map(foodRow).join('')
       : '<div class="empty">' + T('add.empty') + '</div>';
+    if (!q && totalHits > out.length) {
+      $('#results').insertAdjacentHTML('beforeend', '<div class="empty" style="font-size:12.5px;opacity:.75">' + (isEN() ? 'Showing 60 of ' + totalHits + ' — type to search the rest.' : 'معروض 60 من ' + totalHits + ' صنف — اكتب في البحث تشوف الباقي.') + '</div>');
+    }
   }
   function renderRecents() {
     var ids = (S.recents || []).map(foodById).filter(Boolean);
@@ -1130,6 +1135,7 @@
       '<span style="font-size:12.5px;opacity:.7">' + (en ? 'grams' : 'جرام') + '</span>' +
       '<b id="scanCalc" style="margin-inline-start:auto;font-size:13.5px"></b></div>' +
       '<div style="font-size:11.5px;opacity:.55;margin-top:8px">' + src + '</div>' +
+      '<button id="scanAdd" type="button" style="width:100%;margin-top:10px;background:#DB2126;color:#fff;border:0;border-radius:12px;padding:11px;font:inherit;font-weight:800;cursor:pointer">' + (en ? 'Add to today' : 'ضيف لليوم') + '</button>' +
       '</div>';
     scanMsg(html);
     var g = document.querySelector('#scanGrams');
@@ -1144,6 +1150,21 @@
     }
     if (g) g.addEventListener('input', paintCalc);
     paintCalc();
+    var addBtn = document.querySelector('#scanAdd');
+    if (addBtn) addBtn.addEventListener('click', function () {
+      var grams = parseFloat((document.querySelector('#scanGrams') || {}).value || '100') || 100;
+      addToDay(name, v, grams);
+    });
+  }
+
+  /* إضافة منتج بالباركود لسجل اليوم مباشرة */
+  function addToDay(name, v, grams) {
+    var r = grams / 100;
+    var data = { fid: 'scan', ar: name, en: '', grams: Math.round(grams), kcal: v.kcal * r, p: v.p * r, c: v.c * r, f: v.f * r };
+    data.id = uid(); data.ts = Date.now();
+    items().push(data);
+    save(); renderToday();
+    toast(isEN() ? 'Added to today' : 'اتضاف لليوم');
   }
 
   function renderManual(code) {
@@ -1188,8 +1209,17 @@
     var man = readMap(MAN_KEY)[code];
     if (man) { renderScanResult(code, man.name, '', man.v, 'user'); return; }
     var cache = readMap(OFF_KEY)[code];
-    if (cache && cache.v) { renderScanResult(code, cache.name, cache.brand, cache.v, 'off'); return; }
+    if (cache && cache.v) { renderScanResult(code, cache.name, cache.brand, cache.v, cache.source || 'off'); return; }
     scanMsg('<div style="font-size:13px;opacity:.75">' + (isEN() ? 'Looking it up…' : 'بيدوّر على المنتج…') + '</div>');
+    var shared = window.FOODDB ? FOODDB.sharedGet(code) : Promise.resolve(null);
+    shared.then(function (rec) {
+    if (rec && complete(rec.v)) {
+      var cm0 = readMap(OFF_KEY);
+      cm0[code] = { name: rec.name, brand: rec.brand, v: rec.v, source: rec.source, at: Date.now() };
+      writeMap(OFF_KEY, cm0);
+      renderScanResult(code, rec.name, rec.brand, rec.v, rec.source || 'off');
+      return;
+    }
     offFetch(code).then(function (d) {
       if (!d || d.status !== 1 || !d.product) { renderManual(code); return; }
       var p = d.product;
@@ -1197,10 +1227,12 @@
       var nm = p.product_name_ar || p.product_name || '';
       if (!nm) { renderManual(code); return; }
       var cm = readMap(OFF_KEY);
-      cm[code] = { name: nm, brand: p.brands || '', v: v, at: Date.now() };
+      cm[code] = { name: nm, brand: p.brands || '', v: v, source: 'off', at: Date.now() };
       writeMap(OFF_KEY, cm);
       if (!complete(v)) { renderManual(code); return; }
+      if (window.FOODDB) FOODDB.sharedPut({ code: code, name: nm, brand: p.brands || '', v: v, source: 'off' });
       renderScanResult(code, nm, p.brands || '', v, 'off');
+    });
     });
   }
 
