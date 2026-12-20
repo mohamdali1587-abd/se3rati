@@ -1329,6 +1329,33 @@
     renderCats(); renderRecents(); renderToday(); renderResults(); renderHome();
     renderScan();
 
+    /* قاعدة الأكل من السيرفر: بندمج اللي جاي من السيرفر مع اللي في الملفات الثابتة.
+       نفس الـid → نسخة السيرفر تحل مكانها وبنفس ترتيبها (المجاني والترتيب ميتغيروش)،
+       والصنف الجديد اللي مش موجود بالاسم بيتضاف في الآخر. لو الجدول لسه مش موجود، مفيش أي تغيير. */
+    if (window.FOODDB && FOODDB.loadFoods) {
+      FOODDB.loadFoods().then(function (list) {
+        if (!list || !list.length) return;
+        var idx = {}, seen = {}, added = 0;
+        for (var i = 0; i < FOODS.length; i++) {
+          if (idx[FOODS[i].id] === undefined) idx[FOODS[i].id] = i;
+          if (FOODS[i].ar) seen['a:' + norm(FOODS[i].ar)] = 1;
+          if (FOODS[i].en) seen['e:' + norm(FOODS[i].en)] = 1;
+        }
+        list.forEach(function (sf) {
+          var j = idx[sf.id];
+          if (j !== undefined) { FOODS[j] = sf; return; }
+          if ((sf.ar && seen['a:' + norm(sf.ar)]) || (sf.en && seen['e:' + norm(sf.en)])) return;
+          if (sf.ar) seen['a:' + norm(sf.ar)] = 1;
+          if (sf.en) seen['e:' + norm(sf.en)] = 1;
+          idx[sf.id] = FOODS.length;
+          FOODS.push(sf);
+          added++;
+        });
+        if (added) renderResults();
+        renderRecents();
+      });
+    }
+
     /* الحاسبة الحية في الهيرو */
     var hp = S.profile || {};
     if (hp.age) $('#hAge').value = hp.age;

@@ -1,11 +1,14 @@
-/* اعرف جسمك — كاش مشترك لبيانات المنتجات.
-   الترتيب: كاش المتصفح ← كاش السيرفر (select مفتوح) ← سيرفرنا (Edge Function) اللي بيجيب من Open Food Facts ويتحقق ويكتب.
-   الكتابة في الجدول بقت من السيرفر بس. لو السيرفر وقع أو رجّع خطأ، التطبيق بيكمل من Open Food Facts مباشرة زي الأول. */
+/* اعرف جسمك — كاش مشترك لبيانات المنتجات والأكل.
+   المنتجات: كاش المتصفح ← كاش السيرفر (select مفتوح) ← سيرفرنا (Edge Function) اللي بيجيب من Open Food Facts ويتحقق ويكتب.
+   الأكل: كاش المتصفح ← جدول se3rati_foods على السيرفر ← ملفات التطبيق الثابتة (foods.js / foods-eg.js / foods-usda.js).
+   الكتابة في الجدولين من السيرفر بس. لو السيرفر وقع أو الجدول لسه مش موجود، التطبيق بيكمل عادي من الملفات المحلية. */
 window.FOODDB = (function () {
   'use strict';
   var URL = 'https://glvkkbqtgwfezurkbmek.supabase.co';
   var KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdsdmtrYnF0Z3dmZXp1cmtibWVrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQxNjM4OTAsImV4cCI6MjEwOTczOTg5MH0.5yu6-kfwmbTnQ57w4LbutNzVEBZSRSly86v68YJAW88';
   var FN = URL + '/functions/v1/food-cache';
+  var FKEY = 'se3rati.foods.v1';
+  var FTTL = 12 * 60 * 60 * 1000;
   var tableOn = true;
   function n(v) { var x = parseFloat(v); return isFinite(x) ? x : null; }
   function ok(v) { return v && v.kcal !== null && v.p !== null && v.c !== null && v.f !== null; }
@@ -67,5 +70,54 @@ window.FOODDB = (function () {
     return out;
   }
 
-  return { sharedGet: sharedGet, serverLookup: serverLookup, usdaSearch: usdaSearch };
+  /* صف من جدول se3rati_foods → صنف بشكل التطبيق */
+  function mapFood(r) {
+    if (!r || !r.id) return null;
+    var v = { kcal: n(r.kcal), p: n(r.p), c: n(r.c), f: n(r.f) };
+    if (!ok(v) || v.kcal <= 0 || v.kcal > 900) return null;
+    var pg = n(r.portion_g);
+    return {
+      id: String(r.id),
+      ar: r.ar || '',
+      en: r.en || '',
+      cat: r.cat || 'مصري',
+      kcal: v.kcal, p: v.p, c: v.c, f: v.f,
+      u: [r.portion_name || 'حصة', (pg && pg > 0) ? pg : 100],
+      pop: r.pop ? 1 : 0,
+      src: r.src || 'eg'
+    };
+  }
+
+  /* قاعدة الأكل من السيرفر: كاش المتصفح (١٢ ساعة) ← السيرفر. لو فشل، بنرجع آخر نسخة محفوظة أو قائمة فاضية. */
+  function loadFoods() {
+    var cached = null;
+    try {
+      var raw = JSON.parse(localStorage.getItem(FKEY));
+      if (raw && raw.at && raw.list && raw.list.length) {
+        cached = raw.list;
+        if (Date.now() - raw.at < FTTL) return Promise.resolve(cached);
+      }
+    } catch (e) { }
+    var ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = ctl ? setTimeout(function () { try { ctl.abort(); } catch (e) { } }, 9000) : null;
+    var opts = { headers: headers() };
+    if (ctl) opts.signal = ctl.signal;
+    return fetch(URL + '/rest/v1/se3rati_foods?select=id,ar,en,cat,kcal,p,c,f,portion_name,portion_g,src,pop&visible=eq.true&order=pop.desc&limit=1000', opts)
+      .then(function (r) {
+        if (timer) clearTimeout(timer);
+        if (!r.ok) return cached || [];
+        return r.json().then(function (rows) {
+          var list = [];
+          (rows || []).forEach(function (row) { var f = mapFood(row); if (f) list.push(f); });
+          if (list.length) {
+            try { localStorage.setItem(FKEY, JSON.stringify({ at: Date.now(), list: list })); } catch (e) { }
+            return list;
+          }
+          return cached || [];
+        });
+      })
+      .catch(function () { if (timer) clearTimeout(timer); return cached || []; });
+  }
+
+  return { sharedGet: sharedGet, serverLookup: serverLookup, usdaSearch: usdaSearch, loadFoods: loadFoods };
 })();
