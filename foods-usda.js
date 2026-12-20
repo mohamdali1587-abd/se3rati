@@ -174,7 +174,6 @@
   {id:'u170284', ar:"شعير", en:"Barley, pearled, raw", cat:'نشويات', kcal:352, p:9.9, c:77.7, f:1.2, u:['100 جم',100], src:'usda'},
   {id:'u174916', en:"Bread, pita, whole-wheat", cat:'نشويات', kcal:262, p:9.8, c:55.9, f:1.7, u:['100 جم',100], src:'usda'},
   {id:'u170688', ar:"برغل", en:"Bulgur", cat:'نشويات', kcal:342, p:12.3, c:75.9, f:1.3, u:['100 جم',100], src:'usda'},
-  {id:'u170287', ar:"برغل", en:"Bulgur, cooked", cat:'نشويات', kcal:83, p:3.1, c:18.6, f:0.2, u:['100 جم',100], src:'usda'},
   {id:'u173756', ar:"حمص", en:"Chickpeas (garbanzo beans, bengal gram), mature seeds", cat:'نشويات', kcal:378, p:20.5, c:63.0, f:6.0, u:['100 جم',100], src:'usda'},
   {id:'u173799', ar:"حمص مسلوق", en:"Cooked chickpeas", cat:'نشويات', kcal:164, p:8.9, c:27.4, f:2.6, u:['100 جم',100], src:'usda'},
   {id:'u172421', ar:"عدس مسلوق", en:"Cooked lentils", cat:'نشويات', kcal:116, p:9.0, c:20.1, f:0.4, u:['100 جم',100], src:'usda'},
