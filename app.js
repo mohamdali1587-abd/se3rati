@@ -1111,6 +1111,11 @@
     if (o) o.innerHTML = html;
   }
 
+  function fmtScan(val, isKcal) {
+    if (val === null || val === undefined) return '—';
+    return isKcal ? String(Math.round(val)) : (Math.round(val * 10) / 10).toFixed(1);
+  }
+
   function renderScanResult(code, name, brand, v, source) {
     var en = isEN();
     var rows = [
@@ -1127,7 +1132,7 @@
       (brand ? '<div style="font-size:12px;opacity:.65;margin-top:2px">' + esc(brand) + '</div>' : '') +
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px;font-size:13px">' +
       rows.map(function (r) {
-        return '<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 8px;border-radius:9px;background:rgba(255,255,255,.04)"><span style="opacity:.75">' + r[0] + '</span><b>' + (r[1] === null ? '—' : r[1]) + ' ' + r[2] + '</b></div>';
+        return '<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 8px;border-radius:9px;background:rgba(255,255,255,.04)"><span style="opacity:.75">' + r[0] + '</span><b>' + fmtScan(r[1], r[2] === 'kcal' || r[2] === 'سعرة') + ' ' + r[2] + '</b></div>';
       }).join('') +
       '</div>' +
       '<div style="margin-top:10px;display:flex;gap:8px;align-items:center">' +
