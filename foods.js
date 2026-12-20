@@ -51,7 +51,6 @@ window.FOODS = [
   {id:'oats', ar:'شوفان', en:'Oats', cat:'نشويات', kcal:389, p:16.9, c:66, f:6.9, u:['نص كوباية',40]},
   {id:'cornflakes', ar:'كورن فليكس', en:'Cornflakes', cat:'نشويات', kcal:357, p:7, c:84, f:0.4, u:['كوباية',30]},
   {id:'quinoa', ar:'كينوا مطبوخة', en:'Cooked quinoa', cat:'نشويات', kcal:120, p:4.4, c:21, f:1.9, u:['كوباية',150]},
-  {id:'bulgur', ar:'برغل مطبوخ', en:'Cooked bulgur', cat:'نشويات', kcal:83, p:3, c:19, f:0.2, u:['كوباية',150]},
   {id:'freekeh', ar:'فريك مطبوخ', en:'Cooked freekeh', cat:'نشويات', kcal:110, p:5, c:20, f:1, u:['كوباية',150]},
   {id:'fasolia', ar:'فاصوليا بيضاء مطبوخة', en:'Cooked white beans', cat:'نشويات', kcal:127, p:8.7, c:22.8, f:0.5, u:['كوباية',150]},
   {id:'lobia', ar:'لوبيا مطبوخة', en:'Cooked black-eyed peas', cat:'نشويات', kcal:116, p:7.7, c:20.8, f:0.5, u:['كوباية',150]},

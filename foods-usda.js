@@ -14,10 +14,8 @@
   {id:'u171284', ar:"زبادي", en:"Plain yogurt", cat:'ألبان', kcal:61, p:3.5, c:4.7, f:3.2, u:['100 جم',100], src:'usda'},
   {id:'u171249', ar:"جبنة رومي", en:"Romano cheese", cat:'ألبان', kcal:387, p:31.8, c:3.6, f:26.9, u:['100 جم',100], src:'usda'},
   {id:'u171269', ar:"لبن خالي الدسم", en:"Skim milk", cat:'ألبان', kcal:34, p:3.4, c:5.0, f:0.1, u:['100 جم',100], src:'usda'},
-  {id:'u171265', ar:"لبن كامل", en:"Whole milk", cat:'ألبان', kcal:61, p:3.1, c:4.8, f:3.2, u:['100 جم',100], src:'usda'},
   {id:'u170886', ar:"زبادي", en:"Yogurt, plain, low fat", cat:'ألبان', kcal:63, p:5.2, c:7.0, f:1.6, u:['100 جم',100], src:'usda'},
   {id:'u170887', en:"Yogurt, plain, skim milk", cat:'ألبان', kcal:56, p:5.7, c:7.7, f:0.2, u:['100 جم',100], src:'usda'},
-  {id:'u171284', en:"Yogurt, plain, whole milk", cat:'ألبان', kcal:61, p:3.5, c:4.7, f:3.2, u:['100 جم',100], src:'usda'},
   {id:'u171804', ar:"ستيك بقري", en:"Beef sirloin steak", cat:'بروتين', kcal:127, p:22.3, c:0.0, f:3.5, u:['100 جم',100], src:'usda'},
   {id:'u172161', en:"Beef, ground, unspecified fat content", cat:'بروتين', kcal:240, p:25.1, c:0.6, f:14.5, u:['100 جم',100], src:'usda'},
   {id:'u173424', ar:"بيضة مسلوقة", en:"Boiled egg", cat:'بروتين', kcal:155, p:12.6, c:1.1, f:10.6, u:['100 جم',100], src:'usda'},
@@ -30,7 +28,6 @@
   {id:'u174469', en:"Duck, wild, breast", cat:'بروتين', kcal:123, p:19.9, c:0.0, f:4.2, u:['100 جم',100], src:'usda'},
   {id:'u171287', ar:"بيضة", en:"Egg", cat:'بروتين', kcal:143, p:12.6, c:0.7, f:9.5, u:['100 جم',100], src:'usda'},
   {id:'u173423', en:"Egg, whole, cooked", cat:'بروتين', kcal:196, p:13.6, c:0.8, f:14.8, u:['100 جم',100], src:'usda'},
-  {id:'u171287', ar:"بيض", en:"Egg, whole, raw", cat:'بروتين', kcal:143, p:12.6, c:0.7, f:9.5, u:['100 جم',100], src:'usda'},
   {id:'u171477', ar:"صدور فراخ مشوية", en:"Grilled chicken breast", cat:'بروتين', kcal:165, p:31.0, c:0.0, f:3.6, u:['100 جم',100], src:'usda'},
   {id:'u172544', ar:"لحمة ضاني مفرومة", en:"Lamb, ground, cooked", cat:'بروتين', kcal:283, p:24.8, c:0.0, f:19.6, u:['100 جم',100], src:'usda'},
   {id:'u167812', ar:"لحم خنزير", en:"Pork, belly, raw", cat:'بروتين', kcal:518, p:9.3, c:0.0, f:53.0, u:['100 جم',100], src:'usda'},
@@ -75,7 +72,6 @@
   {id:'u169219', ar:"خس الحقل", en:"Cornsalad, raw", cat:'خضار وفاكهة', kcal:21, p:2.0, c:3.6, f:0.4, u:['100 جم',100], src:'usda'},
   {id:'u168409', ar:"خيار", en:"Cucumber", cat:'خضار وفاكهة', kcal:15, p:0.7, c:3.6, f:0.1, u:['100 جم',100], src:'usda'},
   {id:'u169225', ar:"خيار", en:"Cucumber, peeled, raw", cat:'خضار وفاكهة', kcal:10, p:0.6, c:2.2, f:0.2, u:['100 جم',100], src:'usda'},
-  {id:'u168409', en:"Cucumber, with peel, raw", cat:'خضار وفاكهة', kcal:15, p:0.7, c:3.6, f:0.1, u:['100 جم',100], src:'usda'},
   {id:'u168191', ar:"تمر", en:"Dates", cat:'خضار وفاكهة', kcal:277, p:1.8, c:75.0, f:0.1, u:['100 جم',100], src:'usda'},
   {id:'u172233', ar:"شبت", en:"Dill", cat:'خضار وفاكهة', kcal:43, p:3.5, c:7.0, f:1.1, u:['100 جم',100], src:'usda'},
   {id:'u169228', ar:"باذنجان", en:"Eggplant", cat:'خضار وفاكهة', kcal:25, p:1.0, c:5.9, f:0.2, u:['100 جم',100], src:'usda'},
@@ -97,7 +93,6 @@
   {id:'u169246', ar:"كرات", en:"Leeks, (bulb and lower leaf-portion), raw", cat:'خضار وفاكهة', kcal:61, p:1.5, c:14.2, f:0.3, u:['100 جم',100], src:'usda'},
   {id:'u167746', ar:"ليمون", en:"Lemon", cat:'خضار وفاكهة', kcal:29, p:1.1, c:9.3, f:0.3, u:['100 جم',100], src:'usda'},
   {id:'u168573', en:"Lemon grass (citronella), raw", cat:'خضار وفاكهة', kcal:99, p:1.8, c:25.3, f:0.5, u:['100 جم',100], src:'usda'},
-  {id:'u167746', en:"Lemons, raw, without peel", cat:'خضار وفاكهة', kcal:29, p:1.1, c:9.3, f:0.3, u:['100 جم',100], src:'usda'},
   {id:'u168427', en:"Lentils, sprouted, raw", cat:'خضار وفاكهة', kcal:106, p:9.0, c:22.1, f:0.6, u:['100 جم',100], src:'usda'},
   {id:'u169247', en:"Lettuce, cos or romaine, raw", cat:'خضار وفاكهة', kcal:17, p:1.2, c:3.3, f:0.3, u:['100 جم',100], src:'usda'},
   {id:'u169249', en:"Lettuce, green leaf, raw", cat:'خضار وفاكهة', kcal:15, p:1.4, c:2.9, f:0.1, u:['100 جم',100], src:'usda'},
@@ -199,7 +194,6 @@
   {id:'u172475', ar:"توفو", en:"Tofu, raw, firm", cat:'نشويات', kcal:144, p:17.3, c:2.8, f:8.7, u:['100 جم',100], src:'usda'},
   {id:'u172476', en:"Tofu, raw, regular", cat:'نشويات', kcal:76, p:8.1, c:1.9, f:4.8, u:['100 جم',100], src:'usda'},
   {id:'u169761', ar:"دقيق", en:"Wheat flour", cat:'نشويات', kcal:364, p:10.3, c:76.3, f:1.0, u:['100 جم',100], src:'usda'},
-  {id:'u174916', ar:"عيش بيتا أسمر", en:"Whole-wheat pita", cat:'نشويات', kcal:262, p:9.8, c:55.9, f:1.7, u:['100 جم',100], src:'usda'}
   ];
   if (window.FOODS) { for (var i = 0; i < LIST.length; i++) window.FOODS.push(LIST[i]); }
   else window.FOODS = LIST;
