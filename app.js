@@ -1218,26 +1218,42 @@
     scanMsg('<div style="font-size:13px;opacity:.75">' + (isEN() ? 'Looking it up…' : 'بيدوّر على المنتج…') + '</div>');
     var shared = window.FOODDB ? FOODDB.sharedGet(code) : Promise.resolve(null);
     shared.then(function (rec) {
-    if (rec && complete(rec.v)) {
-      var cm0 = readMap(OFF_KEY);
-      cm0[code] = { name: rec.name, brand: rec.brand, v: rec.v, source: rec.source, at: Date.now() };
-      writeMap(OFF_KEY, cm0);
-      renderScanResult(code, rec.name, rec.brand, rec.v, rec.source || 'off');
-      return;
-    }
-    offFetch(code).then(function (d) {
-      if (!d || d.status !== 1 || !d.product) { renderManual(code); return; }
-      var p = d.product;
-      var v = offNumbers(p);
-      var nm = p.product_name_ar || p.product_name || '';
-      if (!nm) { renderManual(code); return; }
-      var cm = readMap(OFF_KEY);
-      cm[code] = { name: nm, brand: p.brands || '', v: v, source: 'off', at: Date.now() };
-      writeMap(OFF_KEY, cm);
-      if (!complete(v)) { renderManual(code); return; }
-      if (window.FOODDB) FOODDB.sharedPut({ code: code, name: nm, brand: p.brands || '', v: v, source: 'off' });
-      renderScanResult(code, nm, p.brands || '', v, 'off');
-    });
+      if (rec && complete(rec.v)) {
+        var cm0 = readMap(OFF_KEY);
+        cm0[code] = { name: rec.name, brand: rec.brand, v: rec.v, source: rec.source, at: Date.now() };
+        writeMap(OFF_KEY, cm0);
+        renderScanResult(code, rec.name, rec.brand, rec.v, rec.source || 'off');
+        return;
+      }
+      /* الباركود بيروح لسيرفرنا: هو اللي بيجيب القيم من Open Food Facts، يتحقق منها، ويكتبها في الكاش.
+         لو السيرفر وقع أو رجّع خطأ، بنكمل من Open Food Facts مباشرة زي الأول. */
+      var srv = (window.FOODDB && FOODDB.serverLookup) ? FOODDB.serverLookup(code) : Promise.resolve({ ok: false });
+      srv.then(function (res) {
+        if (res && res.ok) {
+          var pr = res.product;
+          if (pr && complete(pr.v)) {
+            var cm1 = readMap(OFF_KEY);
+            cm1[code] = { name: pr.name, brand: pr.brand, v: pr.v, source: pr.source, at: Date.now() };
+            writeMap(OFF_KEY, cm1);
+            renderScanResult(code, pr.name, pr.brand, pr.v, pr.source || 'off');
+          } else {
+            renderManual(code);
+          }
+          return;
+        }
+        offFetch(code).then(function (d) {
+          if (!d || d.status !== 1 || !d.product) { renderManual(code); return; }
+          var p = d.product;
+          var v = offNumbers(p);
+          var nm = p.product_name_ar || p.product_name || '';
+          if (!nm) { renderManual(code); return; }
+          var cm = readMap(OFF_KEY);
+          cm[code] = { name: nm, brand: p.brands || '', v: v, source: 'off', at: Date.now() };
+          writeMap(OFF_KEY, cm);
+          if (!complete(v)) { renderManual(code); return; }
+          renderScanResult(code, nm, p.brands || '', v, 'off');
+        });
+      });
     });
   }
 
