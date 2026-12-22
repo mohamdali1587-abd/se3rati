@@ -138,7 +138,7 @@
 <script>
 (function () {
   'use strict';
-  var URL = 'https://glvkkbqtgwfezurkbmek.supabase.co';
+  var SB_URL = 'https://glvkkbqtgwfezurkbmek.supabase.co';
   var KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdsdmtrYnF0Z3dmZXp1cmtibWVrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQxNjM4OTAsImV4cCI6MjEwOTczOTg5MH0.5yu6-kfwmbTnQ57w4LbutNzVEBZSRSly86v68YJAW88';
   var BUCKET = 'se3rati-receipts';
   var MAX = 5 * 1024 * 1024;
@@ -146,7 +146,7 @@
 
   function sb() {
     if (!client && window.supabase && window.supabase.createClient) {
-      client = window.supabase.createClient(URL, KEY, {
+      client = window.supabase.createClient(SB_URL, KEY, {
         auth: { storageKey: 'sb-glvkkbqtgwfezurkbmek-auth-token', persistSession: true, autoRefreshToken: true }
       });
     }
