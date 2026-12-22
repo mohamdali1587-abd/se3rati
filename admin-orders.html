@@ -21,7 +21,7 @@
    كل الصلاحيات متحددة على Supabase بالـRLS حسب إيميل الحساب المسجّل. */
 (function () {
   'use strict';
-  var URL = 'https://glvkkbqtgwfezurkbmek.supabase.co';
+  var SB_URL = 'https://glvkkbqtgwfezurkbmek.supabase.co';
   var KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdsdmtrYnF0Z3dmZXp1cmtibWVrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQxNjM4OTAsImV4cCI6MjEwOTczOTg5MH0.5yu6-kfwmbTnQ57w4LbutNzVEBZSRSly86v68YJAW88';
   var ADMIN_EMAIL = 'mohamd.ali1587@gmail.com';
   var client = null, rows = [], filter = 'pending', busy = false, codes = {};
@@ -29,7 +29,7 @@
   function sb() {
     if (!client && window.supabase && window.supabase.createClient) {
       try {
-        client = window.supabase.createClient(URL, KEY, {
+        client = window.supabase.createClient(SB_URL, KEY, {
           auth: { storageKey: 'sb-glvkkbqtgwfezurkbmek-auth-token', persistSession: true, autoRefreshToken: true }
         });
       } catch (e) { client = null; }
@@ -180,16 +180,75 @@
     });
   }
 
+  function showLogin(note) {
+    var c = sb();
+    var host = document.getElementById('admList');
+    var fl = document.getElementById('admFilters');
+    if (!host) return;
+    if (fl) fl.style.display = 'none';
+    msg(note || 'تسجيل دخول الأدمن');
+    var inp = 'display:block;width:100%;box-sizing:border-box;background:#0f0f11;color:#f4f4f5;border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:12px 14px;font:inherit;margin-bottom:10px';
+    host.innerHTML =
+      '<div style="background:#141416;border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:18px">' +
+      '<div style="font-weight:900;font-size:17px;margin-bottom:6px">تسجيل دخول الأدمن</div>' +
+      '<div style="font-size:13px;opacity:.7;line-height:1.8;margin-bottom:14px">ادخل بإيميل الأدمن والباسورد بتاع حسابك في «اعرف جسمك».</div>' +
+      '<input id="lgEmail" type="email" dir="ltr" autocomplete="username" placeholder="الإيميل" style="' + inp + '">' +
+      '<input id="lgPass" type="password" dir="ltr" autocomplete="current-password" placeholder="الباسورد" style="' + inp + '">' +
+      '<button id="lgGo" style="width:100%;background:#DB2126;color:#fff;border:0;border-radius:12px;padding:12px 16px;font:inherit;font-weight:900;cursor:pointer">دخول</button>' +
+      '<div id="lgErr" style="color:#ff8a8a;font-size:13px;line-height:1.8;margin-top:10px;min-height:18px"></div>' +
+      '<div style="font-size:12px;opacity:.55;line-height:1.8;margin-top:8px">لو حسابك متسجل بجوجل أو بلينك إيميل ومفيش باسورد، قولّي وأنا أظبطلك الدخول.</div>' +
+      '</div>';
+
+    var em = document.getElementById('lgEmail');
+    var pw = document.getElementById('lgPass');
+    var go = document.getElementById('lgGo');
+    var er = document.getElementById('lgErr');
+
+    function submit() {
+      if (!c) { er.textContent = 'مفيش اتصال بالسيرفر. جرّب تحدّث الصفحة.'; return; }
+      var email = String(em.value || '').trim();
+      var pass = String(pw.value || '');
+      er.textContent = '';
+      if (!email || !pass) { er.textContent = 'اكتب الإيميل والباسورد.'; return; }
+      go.disabled = true; go.textContent = 'بيدخل…';
+      c.auth.signInWithPassword({ email: email, password: pass }).then(function (r) {
+        go.disabled = false; go.textContent = 'دخول';
+        if (r && r.error) {
+          var m = String(r.error.message || '');
+          if (/invalid login credentials/i.test(m)) er.textContent = 'الإيميل أو الباسورد مش صح.';
+          else if (/email not confirmed/i.test(m)) er.textContent = 'الإيميل ده متأكدش. افتح رسالة التأكيد الأول.';
+          else er.textContent = m;
+          return;
+        }
+        var u = r && r.data && r.data.user;
+        var mail = ((u && u.email) || '').toLowerCase();
+        if (mail !== ADMIN_EMAIL) {
+          c.auth.signOut();
+          er.textContent = 'الحساب ده (' + mail + ') مش حساب الأدمن.';
+          return;
+        }
+        if (fl) fl.style.display = 'flex';
+        host.innerHTML = '';
+        load();
+      }, function (e) {
+        go.disabled = false; go.textContent = 'دخول';
+        er.textContent = 'حصل خطأ: ' + String(e && e.message || e);
+      });
+    }
+
+    go.addEventListener('click', submit);
+    pw.addEventListener('keydown', function (e) { if (e.key === 'Enter') submit(); });
+    em.addEventListener('keydown', function (e) { if (e.key === 'Enter') submit(); });
+    setTimeout(function () { try { em.focus(); } catch (e) {} }, 60);
+  }
+
   function load() {
     var c = sb();
     if (!c) { msg('مفيش اتصال بالسيرفر. جرّب تحدّث الصفحة.'); return; }
     msg('بتحميل الطلبات…');
     c.auth.getSession().then(function (r) {
       var s = r && r.data && r.data.session;
-      if (!s) {
-        msg('لازم تسجّل دخول الأول من التطبيق (بحساب الأدمن)، وبعدها ارجع للصفحة دي واضغط تحديث.');
-        return;
-      }
+      if (!s) { showLogin(); return; }
       var email = (s.user && s.user.email) || '';
       if (email.toLowerCase() !== ADMIN_EMAIL) {
         msg('الحساب اللي فاتح بيه دلوقتي: <b dir="ltr">' + esc(email) + '</b> — ده مش حساب الأدمن، فمش هتشوف طلبات.');
