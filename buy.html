@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>طلب اشتراك — اعرف جسمك</title>
+<meta name="description" content="طلب اشتراك في اعرف جسمك: اختار الخطة، حوّل على فودافون كاش، وارفع صورة التحويل.">
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0B0B0C;--card:#141416;--line:rgba(255,255,255,.12);--red:#DB2126;--ok:#1f9d55;--muted:rgba(244,244,245,.62)}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:#f4f4f5;font-family:Cairo,system-ui,-apple-system,sans-serif}
+  .wrap{max-width:560px;margin:0 auto;padding:22px 16px 48px}
+  .top{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+  .logo{width:40px;height:40px;border-radius:12px;background:var(--red);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px}
+  .brand{font-weight:900;font-size:19px;line-height:1.2}
+  .sub{font-size:12.5px;color:var(--muted);margin-top:2px}
+  h1{font-size:22px;margin:0 0 6px}
+  .lead{font-size:13.5px;line-height:1.9;color:var(--muted);margin:0 0 18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:14px}
+  .pay{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .pay .num{font-weight:900;font-size:17px;letter-spacing:.4px;direction:ltr}
+  .pay .lbl{font-size:12.5px;color:var(--muted)}
+  .copy{background:transparent;color:#f4f4f5;border:1px solid var(--line);border-radius:10px;padding:7px 12px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+  .plans{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .plan{position:relative;border:1.5px solid var(--line);border-radius:14px;padding:13px 12px;cursor:pointer;background:#101012}
+  .plan.on{border-color:var(--red);background:#1a0d0e}
+  .plan b{display:block;font-size:15px;margin-bottom:2px}
+  .plan .price{font-size:20px;font-weight:900}
+  .plan .meta{font-size:11.5px;color:var(--muted);margin-top:3px}
+  .plan input{position:absolute;opacity:0;pointer-events:none}
+  label.f{display:block;font-size:12.5px;font-weight:700;margin:12px 0 6px;color:#e9e9ea}
+  label.f span{font-weight:400;color:var(--muted)}
+  input[type=text],input[type=tel],textarea{width:100%;background:#0f0f11;border:1px solid var(--line);border-radius:12px;padding:12px 13px;color:#f4f4f5;font:inherit;font-size:14.5px}
+  input:focus,textarea:focus{outline:none;border-color:var(--red)}
+  textarea{min-height:64px;resize:vertical}
+  .file{display:flex;align-items:center;gap:10px;border:1.5px dashed rgba(255,255,255,.22);border-radius:12px;padding:12px;cursor:pointer;font-size:13px;color:var(--muted)}
+  .file.has{border-style:solid;border-color:var(--ok);color:#f4f4f5}
+  .file input{display:none}
+  .thumb{width:44px;height:44px;border-radius:8px;object-fit:cover;display:none}
+  .btn{width:100%;background:var(--red);color:#fff;border:0;border-radius:14px;padding:15px;font:inherit;font-size:16px;font-weight:900;cursor:pointer;margin-top:16px}
+  .btn[disabled]{opacity:.55;cursor:default}
+  .err{color:#ff8a8a;font-size:12.5px;line-height:1.8;margin-top:10px;display:none}
+  .hint{font-size:11.5px;color:var(--muted);line-height:1.8;margin-top:8px}
+  .ok{display:none;text-align:center;padding:10px 4px 4px}
+  .ok .tick{width:56px;height:56px;border-radius:50%;background:rgba(31,157,85,.15);color:#3ddc84;display:flex;align-items:center;justify-content:center;font-size:30px;margin:0 auto 12px}
+  .ok h2{font-size:19px;margin:0 0 8px}
+  .ok p{font-size:13.5px;line-height:1.9;color:var(--muted);margin:0 0 14px}
+  .wa{display:inline-flex;align-items:center;gap:8px;background:#1f9d55;color:#fff;text-decoration:none;border-radius:12px;padding:12px 18px;font-weight:800;font-size:14px}
+  .foot{text-align:center;font-size:11.5px;color:var(--muted);margin-top:18px;line-height:1.9}
+  @media (max-width:360px){.plans{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="logo">G</div>
+    <div>
+      <div class="brand">اعرف جسمك</div>
+      <div class="sub">كوتش جادو · طلب اشتراك</div>
+    </div>
+  </div>
+
+  <div id="orderWrap">
+  <h1>اختار خطتك وارفع التحويل</h1>
+  <p class="lead">الدفع فودافون كاش، وبعد التحويل ارفع صورة التحويل هنا. بنراجع الطلب وبنبعتلك كود التفعيل على واتساب.</p>
+
+  <div class="card">
+    <div class="pay">
+      <div style="flex:1">
+        <div class="lbl">فودافون كاش على</div>
+        <div class="num">01090799690</div>
+      </div>
+      <button class="copy" id="copyNum" type="button">نسخ الرقم</button>
+    </div>
+  </div>
+
+  <form id="f" novalidate>
+    <div class="card">
+      <div class="plans">
+        <label class="plan on" data-plan="founders">
+          <input type="radio" name="plan" value="founders" checked>
+          <b>عرض المؤسسين</b>
+          <div class="price">٣٩٩ جنيه</div>
+          <div class="meta">وصول ١٢ شهر · من غير تجديد تلقائي</div>
+        </label>
+        <label class="plan" data-plan="standard">
+          <input type="radio" name="plan" value="standard">
+          <b>الخطة العادية</b>
+          <div class="price">٧٩٩ جنيه</div>
+          <div class="meta">وصول ١٢ شهر · من غير تجديد تلقائي</div>
+        </label>
+      </div>
+    </div>
+
+    <div class="card">
+      <label class="f" for="name">الاسم</label>
+      <input id="name" type="text" autocomplete="name" placeholder="اسمك زي ما تحب نناديك بيه">
+
+      <label class="f" for="phone">رقم الموبايل <span>(اللي هيتفعّل عليه الكود)</span></label>
+      <input id="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="01xxxxxxxxx" dir="ltr" style="text-align:right">
+
+      <label class="f" for="txref">رقم العملية <span>(اختياري)</span></label>
+      <input id="txref" type="text" dir="ltr" style="text-align:right" placeholder="لو موجود في رسالة فودافون كاش">
+
+      <label class="f">صورة التحويل</label>
+      <label class="file" id="fileBox">
+        <input id="receipt" type="file" accept="image/*">
+        <img class="thumb" id="thumb" alt="">
+        <span id="fileTxt">دوس هنا واختار صورة الإيصال</span>
+      </label>
+      <div class="hint">صورة واحدة، لحد ٥ ميجا. لازم يبان فيها المبلغ والتاريخ.</div>
+
+      <label class="f" for="notes">ملاحظات <span>(اختياري)</span></label>
+      <textarea id="notes" placeholder="أي حاجة تحب تقولها"></textarea>
+    </div>
+
+    <div class="err" id="err"></div>
+    <button class="btn" id="send" type="submit">ابعت الطلب</button>
+    <div class="hint" style="text-align:center">بالضغط على «ابعت الطلب» انت موافق على إن البيانات دي تستخدم لمراجعة الاشتراك وتفعيله.</div>
+  </form>
+  </div>
+
+  <div class="ok" id="ok">
+    <div class="tick">✓</div>
+    <h2>وصلنا طلبك</h2>
+    <p>هنراجع التحويل ونبعتلك كود التفعيل على واتساب على الرقم اللي كتبته.</p>
+    <a class="wa" id="waBtn" href="https://wa.me/201026666802" target="_blank" rel="noopener">كلّمنا على واتساب</a>
+  </div>
+
+  <div class="foot">اعرف جسمك · كوتش جادو<br>الدفع مرة واحدة، والوصول ١٢ شهر من تاريخ التفعيل.</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function () {
+  'use strict';
+  var URL = 'https://glvkkbqtgwfezurkbmek.supabase.co';
+  var KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdsdmtrYnF0Z3dmZXp1cmtibWVrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQxNjM4OTAsImV4cCI6MjEwOTczOTg5MH0.5yu6-kfwmbTnQ57w4LbutNzVEBZSRSly86v68YJAW88';
+  var BUCKET = 'se3rati-receipts';
+  var MAX = 5 * 1024 * 1024;
+  var client = null;
+
+  function sb() {
+    if (!client && window.supabase && window.supabase.createClient) {
+      client = window.supabase.createClient(URL, KEY, {
+        auth: { storageKey: 'sb-glvkkbqtgwfezurkbmek-auth-token', persistSession: true, autoRefreshToken: true }
+      });
+    }
+    return client;
+  }
+
+  var $ = function (s) { return document.querySelector(s); };
+  var plan = 'founders', file = null, busy = false;
+
+  function money(p) { return p === 'standard' ? '٧٩٩' : '٣٩٩'; }
+
+  function err(t) {
+    var e = $('#err');
+    e.textContent = t || '';
+    e.style.display = t ? 'block' : 'none';
+  }
+
+  function normPhone(v) {
+    var d = String(v || '').replace(/[^0-9]/g, '');
+    if (d.indexOf('0020') === 0) d = d.slice(4);
+    else if (d.indexOf('20') === 0 && d.length === 12) d = '0' + d.slice(2);
+    else if (d.indexOf('1') === 0 && d.length === 10) d = '0' + d;
+    return d;
+  }
+
+  document.querySelectorAll('.plan').forEach(function (p) {
+    p.addEventListener('click', function () {
+      plan = p.getAttribute('data-plan');
+      document.querySelectorAll('.plan').forEach(function (x) { x.classList.toggle('on', x === p); });
+      p.querySelector('input').checked = true;
+    });
+  });
+
+  $('#copyNum').addEventListener('click', function () {
+    var t = '01090799690';
+    var done = function () { $('#copyNum').textContent = 'اتنسخ ✓'; setTimeout(function () { $('#copyNum').textContent = 'نسخ الرقم'; }, 1600); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(done, function () {});
+    } else {
+      var i = document.createElement('input'); i.value = t; document.body.appendChild(i); i.select();
+      try { document.execCommand('copy'); done(); } catch (e) {}
+      i.remove();
+    }
+  });
+
+  $('#receipt').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0];
+    err('');
+    if (!f) { file = null; return; }
+    if (!/^image\//.test(f.type)) { err('الملف لازم يكون صورة.'); e.target.value = ''; return; }
+    if (f.size > MAX) { err('الصورة أكبر من ٥ ميجا. صوّرها تاني بجودة أقل.'); e.target.value = ''; return; }
+    file = f;
+    var url = URL.createObjectURL(f);
+    var th = $('#thumb');
+    th.src = url; th.style.display = 'block';
+    $('#fileBox').classList.add('has');
+    $('#fileTxt').textContent = 'الصورة اتاختارت · دوس لتغييرها';
+  });
+
+  function toJpeg(f) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(f);
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var w = img.naturalWidth || img.width;
+          var h = img.naturalHeight || img.height;
+          var max = 1600;
+          if (w > max || h > max) {
+            var s = Math.min(max / w, max / h);
+            w = Math.max(1, Math.round(w * s));
+            h = Math.max(1, Math.round(h * s));
+          }
+          var cv = document.createElement('canvas');
+          cv.width = w; cv.height = h;
+          var ctx = cv.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          cv.toBlob(function (b) {
+            URL.revokeObjectURL(url);
+            if (b) resolve(b); else reject(new Error('encode'));
+          }, 'image/jpeg', 0.85);
+        } catch (e) {
+          URL.revokeObjectURL(url);
+          reject(new Error('decode'));
+        }
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('decode')); };
+      img.src = url;
+    });
+  }
+
+  function ext(f) {
+    var t = (f.type || '').split('/')[1] || 'jpg';
+    return ({ jpeg: 'jpg', 'svg+xml': 'svg', 'heic': 'heic', 'heif': 'heif' })[t] || t;
+  }
+
+  function uid() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID().replace(/-/g, '');
+    return String(Date.now()) + Math.random().toString(36).slice(2, 10);
+  }
+
+  function fail(t) { busy = false; $('#send').disabled = false; $('#send').textContent = 'ابعت الطلب'; err(t); }
+
+  $('#f').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (busy) return;
+    err('');
+
+    var name = $('#name').value.trim().replace(/\s+/g, ' ');
+    var phone = normPhone($('#phone').value);
+    var txref = $('#txref').value.trim();
+    var notes = $('#notes').value.trim();
+
+    if (name.length < 3) return err('اكتب اسمك.');
+    if (!/^01[0-9]{9}$/.test(phone)) return err('رقم الموبايل لازم يكون ١١ رقم ويبدأ بـ01. اكتبه زي 01012345678.');
+    if (!file) return err('لازم ترفع صورة التحويل.');
+
+    var c = sb();
+    if (!c) return err('مفيش اتصال. جرّب تحدّث الصفحة.');
+
+    busy = true;
+    $('#send').disabled = true;
+    $('#send').textContent = 'بيبعت…';
+
+    var path = 'orders/' + uid() + '.jpg';
+
+    toJpeg(file)
+      .then(function (blob) {
+        return c.storage.from(BUCKET).upload(path, blob, { contentType: 'image/jpeg', upsert: false });
+      })
+      .then(function (up) {
+        if (up.error) throw new Error('upload');
+        return c.rpc('se3rati_submit_order', {
+          p_name: name,
+          p_phone: phone,
+          p_plan: plan,
+          p_tx_ref: txref || null,
+          p_receipt_path: path,
+          p_notes: notes || null
+        });
+      })
+      .then(function (res) {
+        if (res.error) throw new Error(res.error.message || 'rpc');
+        var msg = 'السلام عليكم، دفعت اشتراك «اعرف جسمك». الخطة: ' + (plan === 'standard' ? 'العادية ٧٩٩' : 'المؤسسين ٣٩٩') +
+                  ' · الاسم: ' + name + ' · الموبايل: ' + phone;
+        $('#waBtn').href = 'https://wa.me/201026666802?text=' + encodeURIComponent(msg);
+        $('#orderWrap').style.display = 'none';
+        $('#ok').style.display = 'block';
+        window.scrollTo(0, 0);
+      })
+      .catch(function (e) {
+        var m = String(e && e.message || '');
+        if (m === 'decode') fail('الصورة دي مش مقروءة عندنا. جرّب سكرين شوت أو صورة JPEG.');
+        else if (m === 'upload') fail('الصورة مرفعتش. جرّب صورة تانية أو جرّب تاني بعد شوية.');
+        else if (/phone/i.test(m)) fail('الرقم مش مقبول. راجعه وجرب تاني.');
+        else if (/duplicate|unique/i.test(m)) fail('في طلب مفتوح بنفس الرقم. كلّمنا على واتساب ونظبطه.');
+        else fail('حصل خطأ. جرّب تاني، ولو كرر كلّمنا على واتساب.');
+      });
+  });
+})();
+</script>
+</body>
+</html>
