@@ -867,11 +867,11 @@
 
   /* ---------- الحساب ---------- */
   var authMode = 'in';
-  function authErr(msg) {
+  function authErr(msg, ok) {
     var e = $('#authErr');
     if (!e) return;
     e.textContent = msg || '';
-    e.classList.toggle('on', !!msg);
+    e.className = 'gateerr' + (msg ? ' on' : '') + (ok ? ' ok' : '');
   }
   function setAuthMode(m) {
     authMode = m;
@@ -885,6 +885,42 @@
   }
   function closeAuth() {
     var a = $('#auth'); if (a) a.classList.remove('on');
+  }
+  function npErr(msg, ok) {
+    var e = $('#npErr');
+    if (!e) return;
+    e.textContent = msg || '';
+    e.className = 'gateerr' + (msg ? ' on' : '') + (ok ? ' ok' : '');
+  }
+  function wireReset() {
+    var f = $('#authForgot');
+    if (f) f.addEventListener('click', function () {
+      var e = ($('#authEmail').value || '').trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)) { authErr(T('auth.e.email')); return; }
+      f.disabled = true;
+      Promise.resolve(window.STORE.resetPassword(e)).then(function (r) {
+        f.disabled = false;
+        if (!r || !r.ok) { authErr(T('auth.e.' + ((r && r.error) || 'generic'))); return; }
+        authErr(T('auth.reset.sent'), true);
+      });
+    });
+    var g = $('#newpass');
+    if (!g) return;
+    if (!(window.STORE && window.STORE.recoveryMode && window.STORE.recoveryMode())) return;
+    g.classList.add('on');
+    $('#npBtn').addEventListener('click', function () {
+      var a = $('#npPass').value || '', b = $('#npPass2').value || '';
+      if (a.length < 8) { npErr(T('np.e.short')); return; }
+      if (a !== b) { npErr(T('np.e.match')); return; }
+      var btn = $('#npBtn'); btn.disabled = true; npErr('');
+      Promise.resolve(window.STORE.updatePassword(a)).then(function (r) {
+        btn.disabled = false;
+        if (!r || !r.ok) { npErr(T('np.e.' + ((r && r.error) || 'generic'))); return; }
+        npErr(T('np.ok'), true);
+        try { history.replaceState(null, '', location.pathname); } catch (x) { }
+        setTimeout(function () { g.classList.remove('on'); afterAuth(); }, 1200);
+      });
+    });
   }
   function paintAccount() {
     var row = $('#accRow'), em = $('#accEmail');
@@ -1559,6 +1595,7 @@
     }
 
     wireAuth();
+    wireReset();
     wirePWA();
     wireOrder();
     wireLock();

@@ -162,6 +162,33 @@ window.STORE = (function () {
     }, function () { return { ok: false, error: 'generic' }; });
   }
 
+  function resetPassword(email) {
+    var c = client();
+    if (!c) return Promise.resolve({ ok: false, error: 'offline' });
+    email = String(email || '').trim().toLowerCase();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return Promise.resolve({ ok: false, error: 'email' });
+    return c.auth.resetPasswordForEmail(email, { redirectTo: (location.origin + location.pathname).replace(/index\.html$/, '') }).then(function (r) {
+      if (r.error) return { ok: false, error: 'generic' };
+      return { ok: true };
+    }, function () { return { ok: false, error: 'generic' }; });
+  }
+
+  function updatePassword(pass) {
+    var c = client();
+    if (!c) return Promise.resolve({ ok: false, error: 'offline' });
+    if (!pass || pass.length < 8) return Promise.resolve({ ok: false, error: 'short' });
+    return c.auth.updateUser({ password: pass }).then(function (r) {
+      if (r.error) return { ok: false, error: 'generic' };
+      return { ok: true };
+    }, function () { return { ok: false, error: 'generic' }; });
+  }
+
+  function recoveryMode() {
+    try {
+      return /(^|[#&?])type=recovery/.test(location.hash || '') || /(^|[?&])type=recovery/.test(location.search || '');
+    } catch (e) { return false; }
+  }
+
   function signOut() {
     var c = client();
     var done = c ? c.auth.signOut().then(function () { }, function () { }) : Promise.resolve();
@@ -210,6 +237,7 @@ window.STORE = (function () {
     ready: ready,
     current: function () { return user; },
     signUp: signUp, signIn: signIn, signOut: signOut, submitOrder: submitOrder,
+    resetPassword: resetPassword, updatePassword: updatePassword, recoveryMode: recoveryMode,
     pull: pull, pushApp: pushApp, pushProgress: pushProgress, delProgressRemote: delProgressRemote, saveAcademy: saveAcademy,
     scope: scope,
     progressList: function () { return read(k('progress.v1'), []); },

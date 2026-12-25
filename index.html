@@ -935,7 +935,20 @@ nav.tabs button{font-size:9.8px}
     <input id="authPass" type="password" autocomplete="current-password" dir="ltr" data-i18n-ph="auth.pass" placeholder="كلمة السر (٦ حروف على الأقل)">
     <button class="primary" id="authBtn" data-i18n="auth.signin">دخول</button>
     <button class="linkbtn" id="authSkip" data-i18n="auth.skip">كمّل من غير حساب</button>
+    <button class="linkbtn" id="authForgot" data-i18n="auth.forgot">نسيت كلمة السر؟</button>
     <p class="ghelp" data-i18n="auth.note">بياناتك محفوظة على الجهاز ده في النسخة الحالية، والحساب على السيرفر هيتفعّل قريب.</p>
+  </div>
+</div>
+
+<div class="gate" id="newpass">
+  <div class="ibox">
+    <div class="glogo"><i></i></div>
+    <h2 data-i18n="np.title">كلمة سر جديدة</h2>
+    <p class="isub" data-i18n="np.sub">اكتب كلمة السر الجديدة لحسابك، وبعدها ادخل بيها عادي.</p>
+    <div class="gateerr" id="npErr"></div>
+    <input id="npPass" type="password" autocomplete="new-password" dir="ltr" data-i18n-ph="np.pass" placeholder="كلمة السر (٨ حروف على الأقل)">
+    <input id="npPass2" type="password" autocomplete="new-password" dir="ltr" data-i18n-ph="np.pass2" placeholder="اكتبها تاني">
+    <button class="primary" id="npBtn" data-i18n="np.btn">حفظ</button>
   </div>
 </div>
 
