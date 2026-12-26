@@ -153,21 +153,99 @@
     }
     return OPEN_IDS;
   }
+  /* صور الأطعمة المحلية — تُحمّل من ملفات التطبيق وتعمل أوفلاين بعد أول زيارة. */
+  var FOOD_PHOTOS = {
+    ful: 'foods/ful.webp',
+    taameya: 'foods/taameya.webp',
+    koshari: 'foods/koshari.webp',
+    baladi: 'foods/baladi.webp',
+    molokhia: 'foods/molokhia.webp',
+    mahshi: 'foods/mahshi.webp',
+    hawawshi: 'foods/hawawshi.webp',
+    bechamel: 'foods/bechamel.webp',
+    image: 'foods/chocolate.webp',
+    ful_oil: 'foods/ful_oil.webp',
+    fino: 'foods/fino.webp',
+    eish_sen: 'foods/eish_sen.webp',
+    moussaka: 'foods/moussaka.webp',
+    feteer: 'foods/feteer.webp',
+    lentil_soup: 'foods/lentil_soup.webp',
+    shakshuka: 'foods/shakshuka.webp',
+    pasta_sauce: 'foods/pasta_sauce.webp',
+    rice_vermicelli: 'foods/rice_vermicelli.webp',
+    rice_moammar: 'foods/rice_moammar.webp',
+    kofta_sauce: 'foods/kofta_sauce.webp',
+    potato_stew: 'foods/potato_stew.webp',
+    fasolia: 'foods/fasolia.webp',
+    lobia: 'foods/lobia.webp',
+    okra: 'foods/okra.webp',
+    baladi_salad: 'foods/baladi_salad.webp',
+    lamb: 'foods/lamb.webp',
+    kofta: 'foods/kofta.webp',
+    liver: 'foods/liver.webp',
+    salmon: 'foods/salmon.webp',
+    mackerel: 'foods/mackerel.webp',
+    tuna_oil: 'foods/tuna_oil.webp',
+    egg_fried: 'foods/egg_fried.webp',
+    sausage: 'foods/sausage.webp',
+    pane: 'foods/pane.webp',
+    u173424: 'foods/u173424.webp',
+    cheese_white: 'foods/cheese_white.webp',
+    cheese_cheddar: 'foods/cheese_cheddar.webp',
+    cheese_mozzarella: 'foods/cheese_mozzarella.webp',
+    milk_full: 'foods/milk_full.webp',
+    greek_yogurt: 'foods/greek_yogurt.webp',
+    rice_brown: 'foods/rice_brown.webp',
+    toast: 'foods/toast.webp',
+    potato_boiled: 'foods/potato_boiled.webp',
+    fries: 'foods/fries.webp',
+    sweet_potato: 'foods/sweet_potato.webp',
+    oats: 'foods/oats.webp',
+    hummus_dip: 'foods/hummus_dip.webp',
+    u169753: 'foods/u169753.webp',
+    salad: 'foods/salad.webp',
+    u170457: 'foods/u170457.webp',
+    u168409: 'foods/u168409.webp',
+    u170026: 'foods/u170026.webp',
+    u170000: 'foods/u170000.webp',
+    apple: 'foods/apple.webp',
+    u173944: 'foods/u173944.webp',
+    u169097: 'foods/u169097.webp',
+    u174683: 'foods/u174683.webp',
+    u167762: 'foods/u167762.webp',
+    u169910: 'foods/u169910.webp',
+    u167765: 'foods/u167765.webp',
+    u168191: 'foods/u168191.webp',
+    tea: 'foods/tea.webp',
+    coffee: 'foods/coffee.webp',
+    oj: 'foods/oj.webp',
+    cola: 'foods/cola.webp',
+    pizza: 'foods/pizza.webp',
+    burger: 'foods/burger.webp',
+    shawarma: 'foods/shawarma.webp',
+    chocolate: 'foods/chocolate.webp'
+  };
+  function foodPhoto(f) {
+    var src = FOOD_PHOTOS[f.id];
+    if (!src) return '<span class="food-thumb food-thumb-empty" aria-hidden="true">🍽️</span>';
+    return '<img class="food-thumb" src="' + src + '" alt="' + String(f.ar || f.en || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;') + '" loading="lazy" decoding="async">';
+  }
+
   function foodRow(f) {
     var nm = fname(f);
     var alt = (isEN() && f.en) ? (f.ar || '') : (f.en || '');
     if (!licensed() && !openFoodIds()[f.id]) {
-      return '<li data-fid="' + f.id + '" data-locked="1">' +
-        '<div class="fi"><b>' + nm + '</b><span>' + (alt || '') + '</span>' +
+      return '<li data-fid="' + esc(f.id) + '" data-locked="1">' + foodPhoto(f) +
+        '<div class="fi"><b>' + esc(nm) + '</b><span>' + esc(alt || '') + '</span>' +
         '<em>🔒 ' + (isEN() ? 'Subscribers only' : 'للمشتركين') + '</em></div>' +
         '<div class="kc"><span class="lockbtn">' + (isEN() ? 'Pricing' : 'الأسعار') + '</span></div>' +
         '</li>';
     }
-    return '<li data-fid="' + f.id + '">' +
-      '<div class="fi"><b>' + nm + '</b><span>' + (alt || '') + '</span>' +
-      '<em>' + f.u[0] + ' · <span class="num">' + fmt(f.u[1]) + '</span> ' + T('unit.g') + '</em></div>' +
+    return '<li data-fid="' + esc(f.id) + '">' + foodPhoto(f) +
+      '<div class="fi"><b>' + esc(nm) + '</b><span>' + esc(alt || '') + '</span>' +
+      '<em>' + esc(f.u[0]) + ' · <span class="num">' + fmt(f.u[1]) + '</span> ' + T('unit.g') + '</em></div>' +
       '<div class="kc"><span class="num">' + fmt(servingKcal(f)) + '</span> ' + T('unit.kcal') + '</div>' +
-      '<button type="button" data-plate="' + f.id + '" title="' + (isEN() ? 'Add to plate' : 'ضيف للطبق') + '" style="margin-inline-start:8px;width:30px;height:30px;flex:0 0 30px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(219,33,38,.14);color:#fff;font-size:17px;line-height:1;cursor:pointer">+</button>' +
+      '<button type="button" data-plate="' + esc(f.id) + '" title="' + (isEN() ? 'Add to plate' : 'ضيف للطبق') + '" style="margin-inline-start:8px;width:30px;height:30px;flex:0 0 30px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(219,33,38,.14);color:#fff;font-size:17px;line-height:1;cursor:pointer">+</button>' +
       '</li>';
   }
   function score(f, q) {
@@ -639,7 +717,9 @@
     return -1;
   }
   function esc(t) {
-    return String(t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
   }
 
   function renderAcad() {
@@ -725,7 +805,7 @@
       FOODS.slice(0, 5).forEach(function (f) { if (pick.indexOf(f) < 0 && pick.length < 5) pick.push(f); });
     }
     el.innerHTML = pick.map(function (f) {
-      return '<li><div class="fi"><b>' + fname(f) + '</b><span>' + ((isEN() && f.en) ? f.ar : f.en) + ' · ' + T('food.per100') + '</span></div>' +
+      return '<li>' + foodPhoto(f) + '<div class="fi"><b>' + esc(fname(f)) + '</b><span>' + esc((isEN() && f.en) ? f.ar : f.en) + ' · ' + T('food.per100') + '</span></div>' +
         '<div class="kc"><span class="num">' + fmt(f.kcal) + '</span> ' + T('unit.kcal') + '</div></li>';
     }).join('');
   }

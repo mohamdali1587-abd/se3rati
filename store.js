@@ -211,24 +211,47 @@ window.STORE = (function () {
   function submitOrder(o) {
     var c = client();
     if (!c) return Promise.resolve({ ok: false, error: 'offline' });
+    o = o || {};
     var f = o.file;
+    var name = String(o.name || '').trim().replace(/\s+/g, ' ');
+    var phone = String(o.phone || '').replace(/[\s\-()]/g, '').replace(/^(\+20|0020)/, '0');
+    var plan = String(o.plan || '');
     if (!f) return Promise.resolve({ ok: false, error: 'file' });
+    if (name.length < 2) return Promise.resolve({ ok: false, error: 'name' });
+    if (!/^01[0125][0-9]{8}$/.test(phone)) return Promise.resolve({ ok: false, error: 'phone' });
+    if (['founders', 'standard', 'basic'].indexOf(plan) < 0) return Promise.resolve({ ok: false, error: 'plan' });
     if (f.size > 5242880) return Promise.resolve({ ok: false, error: 'size' });
     var okTypes = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
     if (okTypes.indexOf(f.type) < 0) return Promise.resolve({ ok: false, error: 'type' });
-    var ext = (f.name.split('.').pop() || 'jpg').toLowerCase();
+    var ext = (f.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
     var path = 'orders/' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext;
     return c.storage.from('se3rati-receipts').upload(path, f, { contentType: f.type, upsert: false }).then(function (r) {
       if (r.error) return { ok: false, error: 'upload', message: r.error.message };
-      var row = {
-        name: String(o.name || '').trim(), phone: String(o.phone || '').trim(),
-        plan: o.plan, amount: o.amount, tx_ref: (o.txRef || '').trim() || null,
-        receipt_path: path, notes: (o.notes || '').trim() || null
-      };
-      return c.from('se3rati_orders').insert(row).then(function (x) {
-        if (x.error) return { ok: false, error: 'insert', message: x.error.message };
-        return { ok: true, path: path };
-      }, function (e) { return { ok: false, error: 'insert', message: String(e) }; });
+      /* إنشاء الطلب يتم عبر RPC المخصص؛ الإدخال المباشر يتجاوز مسار الحماية المعتمد. */
+      return c.rpc('se3rati_submit_order', {
+        p_name: name,
+        p_phone: phone,
+        p_plan: plan,
+        p_tx_ref: String(o.txRef || '').trim() || null,
+        p_receipt_path: path,
+        p_notes: String(o.notes || '').trim() || null
+      }).then(function (x) {
+        if (x.error) {
+          /* منع ترك إيصال يتيم عند فشل إنشاء الطلب. */
+          return c.storage.from('se3rati-receipts').remove([path]).then(function () {
+            return { ok: false, error: 'insert', message: x.error.message };
+          }, function () {
+            return { ok: false, error: 'insert', message: x.error.message, orphanedReceipt: true };
+          });
+        }
+        return { ok: true, path: path, order: x.data || null };
+      }, function (e) {
+        return c.storage.from('se3rati-receipts').remove([path]).then(function () {
+          return { ok: false, error: 'insert', message: String(e) };
+        }, function () {
+          return { ok: false, error: 'insert', message: String(e), orphanedReceipt: true };
+        });
+      });
     }, function (e) { return { ok: false, error: 'upload', message: String(e) }; });
   }
 

@@ -81,6 +81,11 @@ var CFG = { url: 'https://glvkkbqtgwfezurkbmek.supabase.co', anonKey: 'eyJhbGciO
 var $ = function (s) { return document.querySelector(s); };
 function key() { return sessionStorage.getItem('se3rati.admin') || ''; }
 function show(el, on) { el.classList.toggle('on', !!on); }
+function escHTML(value) {
+  return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
+    return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c];
+  });
+}
 
 function rpc(name, body) {
   if (!CFG.url || !CFG.anonKey) return Promise.reject(new Error('noconfig'));
@@ -106,12 +111,12 @@ function loadList() {
     if (!rows || !rows.length) { tb.innerHTML = '<tr><td colspan="6" class="hint">مفيش أكواد لسه.</td></tr>'; return; }
     tb.innerHTML = rows.map(function (r) {
       return '<tr>' +
-        '<td><code>' + r.code + '</code></td>' +
-        '<td>' + (r.buyer_name || '') + (r.phone ? '<div class="hint">' + r.phone + '</div>' : '') + '</td>' +
+        '<td><code>' + escHTML(r.code) + '</code></td>' +
+        '<td>' + escHTML(r.buyer_name || '') + (r.phone ? '<div class="hint">' + escHTML(r.phone) + '</div>' : '') + '</td>' +
         '<td class="' + (r.active ? 'ok' : 'off') + '">' + (r.active ? 'شغال' : 'متوقف') + '</td>' +
         '<td>' + (r.device_id ? 'مقفول' : 'لسه ما فتحش') + '</td>' +
-        '<td>' + fmt(r.activated_at) + '</td>' +
-        '<td><button class="ghost" data-reset="' + r.code + '">فك الجهاز</button></td>' +
+        '<td>' + escHTML(fmt(r.activated_at)) + '</td>' +
+        '<td><button class="ghost" data-reset="' + escHTML(r.code) + '">فك الجهاز</button></td>' +
         '</tr>';
     }).join('');
   }).catch(function (e) {
@@ -134,6 +139,7 @@ $('#refreshBtn').addEventListener('click', loadList);
 
 $('#addBtn').addEventListener('click', function () {
   var n = $('#buyerName').value.trim();
+  if (n.length > 100) { show($('#addErr'), true); $('#addErr').textContent = 'الاسم طويل جدًا (الحد الأقصى 100 حرف).'; return; }
   if (!n) { show($('#addErr'), true); $('#addErr').textContent = 'اكتب اسم المشتري.'; return; }
   show($('#addErr'), false);
   $('#addBtn').disabled = true;
@@ -157,6 +163,7 @@ $('#rows').addEventListener('click', function (ev) {
   var b = ev.target.closest('button[data-reset]');
   if (!b) return;
   var code = b.dataset.reset;
+  if (!/^[A-Za-z0-9_-]{4,80}$/.test(code)) { alert('الكود غير صالح. حدّث الصفحة وحاول تاني.'); return; }
   if (!confirm('تفك قفل الجهاز عن الكود ' + code + '؟')) return;
   rpc('se3rati_admin_reset', { p_key: key(), p_code: code }).then(loadList).catch(function (e) {
     alert('مشكلة: ' + e.message);
