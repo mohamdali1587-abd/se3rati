@@ -376,6 +376,69 @@ window.STORE = (function () {
     }, function (e) { return { ok: false, error: 'upload', message: String(e) }; });
   }
 
+  /* ---------- تذكير الوجبات: إعدادات على السيرفر + اشتراك الإشعارات ---------- */
+  function errKind(r) {
+    var m = (r && r.error && (r.error.message || String(r.error))) || '';
+    if (!m) return '';
+    if (/does not exist|schema cache|relation .*not exist|42P01|PGRST205|Could not find the table/i.test(m)) return 'nodb';
+    if (/row-level security|permission denied|401|403/i.test(m)) return 'rls';
+    return m;
+  }
+  function remSave(row) {
+    var c = client();
+    if (!c || !user) return Promise.resolve({ ok: false, error: 'noauth' });
+    var body = {
+      user_id: user.id,
+      enabled: !!(row && row.enabled),
+      tz: (row && row.tz) || 'Africa/Cairo',
+      times: (row && row.times) || {},
+      lang: (row && row.lang) || 'ar',
+      updated_at: new Date().toISOString()
+    };
+    return Promise.resolve(c.from('se3rati_reminders').upsert(body, { onConflict: 'user_id' })).then(function (r) {
+      if (r && r.error) return { ok: false, error: errKind(r), message: r.error.message };
+      return { ok: true };
+    }, function (e) { return { ok: false, error: String(e && e.message || e) }; });
+  }
+  function remLoad() {
+    var c = client();
+    if (!c || !user) return Promise.resolve(null);
+    return Promise.resolve(c.from('se3rati_reminders').select('enabled,tz,times,lang').eq('user_id', user.id)).then(function (r) {
+      if (r && r.error) return null;
+      return (r && r.data && r.data[0]) || null;
+    }, function () { return null; });
+  }
+  function pushSubSave(s) {
+    var c = client();
+    if (!c || !user) return Promise.resolve({ ok: false, error: 'noauth' });
+    if (!s || !s.endpoint) return Promise.resolve({ ok: false, error: 'endpoint' });
+    var body = {
+      user_id: user.id, endpoint: s.endpoint,
+      p256dh: s.p256dh || '', auth: s.auth || '',
+      ua: String(s.ua || '').slice(0, 300)
+    };
+    return Promise.resolve(c.from('se3rati_push_subs').upsert(body, { onConflict: 'endpoint' })).then(function (r) {
+      if (r && r.error) return { ok: false, error: errKind(r), message: r.error.message };
+      return { ok: true };
+    }, function (e) { return { ok: false, error: String(e && e.message || e) }; });
+  }
+  function pushSubDelete(endpoint) {
+    var c = client();
+    if (!c || !user || !endpoint) return Promise.resolve({ ok: false });
+    return Promise.resolve(c.from('se3rati_push_subs').delete().eq('user_id', user.id).eq('endpoint', endpoint)).then(function (r) {
+      return { ok: !(r && r.error) };
+    }, function () { return { ok: false }; });
+  }
+  /* آخر مرة السيرفر بعت فيها تذكيرات — null لو مش معروف، '' لو لسه مبعتش ولا مرة */
+  function remState() {
+    var c = client();
+    if (!c || !user) return Promise.resolve(null);
+    return Promise.resolve(c.from('se3rati_reminder_state').select('last_run_at').eq('id', 1)).then(function (r) {
+      if (r && r.error) return null;
+      return (r && r.data && r.data[0] && r.data[0].last_run_at) || '';
+    }, function () { return null; });
+  }
+
   return {
     mode: function () { return 'supabase'; },
     ready: ready,
@@ -383,6 +446,7 @@ window.STORE = (function () {
     signUp: signUp, signIn: signIn, signOut: signOut, submitOrder: submitOrder,
     resetPassword: resetPassword, updatePassword: updatePassword, recoveryMode: recoveryMode,
     pull: pull, pushApp: pushApp, pushProgress: pushProgress, delProgressRemote: delProgressRemote, saveAcademy: saveAcademy,
+    remSave: remSave, remLoad: remLoad, pushSubSave: pushSubSave, pushSubDelete: pushSubDelete, remState: remState,
     lastError: function () { return lastErr; },
     slotColumn: function () { return slotColumn; },
     setSlotColumn: function (v) { slotColumn = !!v; },

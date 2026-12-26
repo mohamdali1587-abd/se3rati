@@ -1253,6 +1253,10 @@
     if (s) s.classList.remove('hidden');
     renderSettingsV2();
   }
+  /* ملخص صف التذكير في الإعدادات */
+  function remLabel() {
+    return (window.REMINDERS && window.REMINDERS.shortLabel) ? window.REMINDERS.shortLabel() : T('set.soon');
+  }
   function renderSettingsV2() {
     var host = $('#v2Settings');
     if (!host) return;
@@ -1293,7 +1297,7 @@
       '<div class="v2-grp">' +
         grow('pricing', T('set.code'), on ? T('set.active') : T('set.activate'), icoCode) +
         grow('lang', T('set.lang'), isEN() ? 'English' : 'عربي', icoLang) +
-        grow('soon', T('set.reminders'), T('set.soon'), icoBell) +
+        grow('reminders', T('set.reminders'), remLabel(), icoBell) +
       '</div>' +
       '<div class="v2-grp">' +
         grow('about', T('set.about'), '', icoInfo) +
@@ -1307,7 +1311,7 @@
         if (a === 'progress') { setTab('progress'); return; }
         if (a === 'pricing') { setTab('pricing'); return; }
         if (a === 'lang') { if (window.I18N) window.I18N.toggle(); return; }
-        if (a === 'soon') { toast(T('set.soonToast')); return; }
+        if (a === 'reminders') { if (window.REMINDERS && window.REMINDERS.open) window.REMINDERS.open(); return; }
         if (a === 'about') { if (window.__se3ratiIntro) window.__se3ratiIntro(); return; }
         if (a === 'out') {
           var out = $('#accOut');
@@ -1375,6 +1379,8 @@
     if (name === 'pricing') window.scrollTo(0, 0);
   }
   window.__se3ratiTab = setTab;
+  window.__se3ratiOpenAdd = openAddFor;
+  window.__se3ratiRefreshSettings = renderSettingsV2;
 
   /* فتح تاب مباشرة من اللينك: #pricing مثلاً */
   (function () {
