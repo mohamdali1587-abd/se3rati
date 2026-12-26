@@ -27,7 +27,23 @@ window.STORE = (function () {
   }
 
   /* ---------- تنزيل البيانات من السيرفر إلى النسخة المحلية ---------- */
-  function dayStr(d) { return d; }
+  var SLOT_DB = { b: 'breakfast', l: 'lunch', d: 'dinner', s: 'snacks', unspecified: 'unspecified' };
+  var SLOT_LOCAL = { breakfast: 'b', lunch: 'l', dinner: 'd', snacks: 's', unspecified: 'unspecified' };
+  function toDbSlot(m) { return SLOT_DB[m] || 'unspecified'; }
+  function fromDbSlot(v) { return SLOT_LOCAL[v] || 'unspecified'; }
+  function uuid4() {
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (ch) {
+      var r = Math.random() * 16 | 0, v = ch === 'x' ? r : (r & 0x3 | 0x8);
+      return v.toString(16);
+    });
+  }
+  function isUuid(v) { return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(v || '')); }
+
+  /* meal_slot: العمود الجديد. بنحاول بيه الأول، ولو السيرفر رفضه (عمود مش موجود)
+     بنشيله من الطلب مرة واحدة وبنفتكر إنه مش موجود. */
+  var slotColumn = true;
+  var lastErr = null;
+
   function pull() {
     var c = client();
     if (!c || !user) return Promise.resolve(null);
@@ -38,20 +54,30 @@ window.STORE = (function () {
       var H = { apikey: KEY, Authorization: 'Bearer ' + tok };
       function get(q) {
         return fetch(URL + '/rest/v1/' + q, { headers: H }).then(function (x) {
-          if (!x.ok) return [];
-          return x.json().catch(function () { return []; });
-        }, function () { return []; });
+          if (!x.ok) return { ok: false, status: x.status, data: [] };
+          return x.json().then(function (j) { return { ok: true, data: j || [] }; }, function () { return { ok: true, data: [] }; });
+        }, function () { return { ok: false, status: 0, data: [] }; });
+      }
+      var base = 'se3rati_meals?select=id,day,food_id,name_ar,name_en,grams,kcal,p,c,f';
+      var tail = '&user_id=eq.' + uid + '&order=created_at.asc&limit=2000';
+      function mealsGet() {
+        if (slotColumn === false) return get(base + ',created_at' + tail);
+        return get(base + ',meal_slot,created_at' + tail).then(function (x) {
+          if (x.ok) { slotColumn = true; return x; }
+          slotColumn = false;
+          return get(base + ',created_at' + tail);
+        });
       }
       return Promise.all([
         get('se3rati_profiles?select=*&user_id=eq.' + uid),
-        get('se3rati_meals?select=day,food_id,name_ar,name_en,grams,kcal,p,c,f,created_at&user_id=eq.' + uid + '&order=created_at.asc&limit=2000'),
+        mealsGet(),
         get('se3rati_progress?select=day,weight,waist,notes&user_id=eq.' + uid + '&order=day.asc'),
         get('se3rati_academy?select=chapter_id,answers,score,total,completed_at&user_id=eq.' + uid)
       ]).then(function (res) {
-        var prof = (res[0] && res[0][0]) || null;
-        var meals = res[1] || [];
-        var prog = res[2] || [];
-        var acad = res[3] || [];
+        var prof = (res[0].ok && res[0].data[0]) || null;
+        var meals = res[1].data || [];
+        var prog = res[2].data || [];
+        var acad = res[3].data || [];
         var app = read(k('app.v1'), { profile: null, target: null, log: {}, recents: [] });
         app.profile = app.profile || {};
         if (prof) {
@@ -60,32 +86,127 @@ window.STORE = (function () {
           });
           if (prof.target_kcal) app.target = { kcal: prof.target_kcal, p: prof.target_p, c: prof.target_c, f: prof.target_f };
         }
-        var log = {};
+        /* كل صف بياخد معرفه الخاص من العمود id، فمفيش اتنين يتشاركوا نفس المعرف. */
+        var log = {}, seen = {};
         meals.forEach(function (m) {
           var d = (m.day || '').slice(0, 10);
           if (!d) return;
+          var id = m.id ? ('srv_' + m.id) : '';
+          if (!id || seen[id]) {
+            var stem = id || ('srv_' + (m.food_id || 'x'));
+            var n = 1;
+            while (seen[stem + '#' + n]) n++;
+            id = stem + '#' + n;
+          }
+          seen[id] = 1;
           (log[d] = log[d] || []).push({
-            id: m.food_id || ('srv_' + Math.random().toString(36).slice(2, 8)),
+            id: id,
+            fid: m.food_id || '',
             ar: m.name_ar || '', en: m.name_en || '',
             grams: Number(m.grams) || 0, kcal: Number(m.kcal) || 0,
-            p: Number(m.p) || 0, c: Number(m.c) || 0, f: Number(m.f) || 0, at: m.created_at
+            p: Number(m.p) || 0, c: Number(m.c) || 0, f: Number(m.f) || 0,
+            m: fromDbSlot(m.meal_slot),
+            at: m.created_at
           });
         });
+        /* الأيام اللي فشل رفعها: بنسيب النسخة المحلية بدل ما نكتب فوقها، وبنحاول نرفعها تاني. */
+        var pending = (app.pending && app.pending.length) ? app.pending.slice() : [];
+        var localLog = app.log || {};
+        pending.forEach(function (d) { if (localLog[d]) log[d] = localLog[d]; });
         if (Object.keys(log).length) app.log = log;
         write(k('app.v1'), app);
         write(k('progress.v1'), prog.map(function (r2) {
           return { day: (r2.day || '').slice(0, 10), w: Number(r2.weight) || 0, wa: Number(r2.waist) || 0, note: r2.notes || '' };
         }));
         write(k('academy.v1'), acad);
-        return { meals: meals.length, progress: prog.length };
+        pending.forEach(function (d) {
+          pushDay(c, uid, d, (app.log && app.log[d]) || []).then(function (rr) {
+            if (!rr || !rr.ok || rr.stale) return;
+            var cur = read(k('app.v1'), null);
+            if (cur && cur.pending && cur.pending.indexOf(d) > -1) {
+              cur.pending = cur.pending.filter(function (x) { return x !== d; });
+              write(k('app.v1'), cur);
+            }
+          }, function () { });
+        });
+        return { meals: meals.length, progress: prog.length, slotColumn: slotColumn };
       });
     }).catch(function (e) { return null; });
   }
 
   /* ---------- رفع التغييرات ---------- */
+  function pushDay(c, uid, day, entries) {
+    var rows = (entries || []).map(function (e) {
+      if (!isUuid(e.id)) e.id = uuid4();
+      var row = {
+        id: e.id, user_id: uid, day: day, food_id: String(e.fid || ''),
+        name_ar: e.ar || null, name_en: e.en || null,
+        grams: e.grams || 1, kcal: e.kcal || 0, p: e.p || 0, c: e.c || 0, f: e.f || 0
+      };
+      if (slotColumn !== false) row.meal_slot = toDbSlot(e.m);
+      return row;
+    });
+    /* upsert على المفتاح الأساسي: إعادة حفظ نفس اليوم بتحدّث صفوفه بدل ما تكررها. */
+    function ins(list) {
+      return Promise.resolve(c.from('se3rati_meals').upsert(list, { onConflict: 'id' })).then(function (r) {
+        if (r && r.error) return { ok: false, message: r.error.message || String(r.error) };
+        return { ok: true };
+      }, function (e) { return { ok: false, message: String(e && e.message || e) }; });
+    }
+    function insWithFallback() {
+      if (!rows.length) return Promise.resolve({ ok: true });
+      return ins(rows).then(function (r) {
+        if (r.ok) return r;
+        if (slotColumn !== false && /meal_slot/i.test(r.message || '')) {
+          slotColumn = false;
+          var plain = rows.map(function (x) {
+            var y = {};
+            for (var kk in x) { if (kk !== 'meal_slot') y[kk] = x[kk]; }
+            return y;
+          });
+          return ins(plain);
+        }
+        return r;
+      });
+    }
+    /* الترتيب: بنكتب الصفوف الجديدة الأول. لو الكتابة فشلت، مفيش حاجة اتمسحت.
+       بعد ما الكتابة تنجح بس، بنمسح صفوف اليوم القديمة اللي مش من ضمن الجديدة. */
+    return insWithFallback().then(function (ir) {
+      if (!ir.ok) {
+        lastErr = { day: day, error: 'insert', message: ir.message };
+        return { ok: false, error: 'insert', message: ir.message, day: day };
+      }
+      var keep = rows.map(function (x) { return x.id; });
+      var del = c.from('se3rati_meals').delete().eq('user_id', uid).eq('day', day);
+      if (keep.length) {
+        del = del.not('id', 'in', '(' + keep.map(function (x) { return '"' + x + '"'; }).join(',') + ')');
+      }
+      return Promise.resolve(del).then(function (dr) {
+        if (dr && dr.error) {
+          lastErr = { day: day, error: 'delete', message: dr.error.message };
+          return { ok: true, day: day, wrote: rows.length, stale: true, message: dr.error.message };
+        }
+        lastErr = null;
+        return { ok: true, day: day, wrote: rows.length };
+      }, function (e) {
+        lastErr = { day: day, error: 'delete', message: String(e && e.message || e) };
+        return { ok: true, day: day, wrote: rows.length, stale: true, message: lastErr.message };
+      });
+    });
+  }
+
+  var dayQueues = {};
+  function pushDayQueued(c, uid, day, entries) {
+    var prev = dayQueues[day] || Promise.resolve();
+    var run = prev.then(function () { return pushDay(c, uid, day, entries); },
+                        function () { return pushDay(c, uid, day, entries); });
+    dayQueues[day] = run.then(function () { }, function () { });
+    return run;
+  }
+
   function pushApp(app, day) {
     var c = client();
-    if (!c || !user) return;
+    if (!c || !user) return Promise.resolve({ ok: false, error: 'offline', day: day || null });
     var uid = user.id;
     var p = app.profile || {};
     var t = app.target || null;
@@ -96,19 +217,19 @@ window.STORE = (function () {
       updated_at: new Date().toISOString()
     };
     if (t) { row.target_kcal = t.kcal; row.target_p = t.p; row.target_c = t.c; row.target_f = t.f; }
-    c.from('se3rati_profiles').upsert(row, { onConflict: 'user_id' }).then(function () { }, function () { });
+    var profP = Promise.resolve(c.from('se3rati_profiles').upsert(row, { onConflict: 'user_id' })).then(
+      function (r) { return (r && r.error) ? { ok: false, message: r.error.message } : { ok: true }; },
+      function (e) { return { ok: false, message: String(e && e.message || e) }; });
 
-    if (day && app.log && app.log[day]) {
-      var rows = app.log[day].map(function (e) {
-        return {
-          user_id: uid, day: day, food_id: String(e.id || ''), name_ar: e.ar || null, name_en: e.en || null,
-          grams: e.grams || 1, kcal: e.kcal || 0, p: e.p || 0, c: e.c || 0, f: e.f || 0
-        };
-      });
-      c.from('se3rati_meals').delete().eq('user_id', uid).eq('day', day).then(function () {
-        if (rows.length) c.from('se3rati_meals').insert(rows).then(function () { }, function () { });
-      }, function () { });
-    }
+    var dayP = (day && app.log && app.log[day])
+      ? pushDayQueued(c, uid, day, app.log[day])
+      : Promise.resolve({ ok: true, skipped: true, day: day || null });
+
+    return Promise.all([profP, dayP]).then(function (rs) {
+      var d = rs[1] || { ok: true };
+      if (rs[0] && rs[0].ok === false) d.profileError = rs[0].message;
+      return d;
+    });
   }
 
   function pushProgress(entry) {
@@ -262,6 +383,9 @@ window.STORE = (function () {
     signUp: signUp, signIn: signIn, signOut: signOut, submitOrder: submitOrder,
     resetPassword: resetPassword, updatePassword: updatePassword, recoveryMode: recoveryMode,
     pull: pull, pushApp: pushApp, pushProgress: pushProgress, delProgressRemote: delProgressRemote, saveAcademy: saveAcademy,
+    lastError: function () { return lastErr; },
+    slotColumn: function () { return slotColumn; },
+    setSlotColumn: function (v) { slotColumn = !!v; },
     scope: scope,
     progressList: function () { return read(k('progress.v1'), []); },
     saveProgress: function (e) { var l = this.saveProgressLocal(e); this.pushProgress(e); return l; },

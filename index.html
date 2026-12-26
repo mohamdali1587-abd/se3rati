@@ -986,6 +986,174 @@ nav.tabs button.on span{color:#FF666B}
   #view-calc .res.three b{font-size:18px}
 }
 
+
+/* ================= v2: الشكل الجديد (الرئيسية / النهاردة / التقرير / حسابي) ================= */
+.v2{--v-card:#17171B;--v-card2:#202027;--v-tile:#111827;--v-line:rgba(255,255,255,.075);--v-mut:#A7A7B0;--v-mut2:#6B7280}
+.v2 *{box-sizing:border-box}
+.v2-titles{display:flex;align-items:flex-end;justify-content:space-between;padding:2px 0 0}
+.v2-titles h1{font-size:26px;font-weight:800;margin:0;letter-spacing:-.2px}
+.v2-titles .v2-d{font-size:12px;color:var(--v-mut);padding-bottom:5px}
+.v2-hero{display:flex;gap:14px;align-items:center;margin:14px 0 0;position:relative;overflow:hidden;
+  background:radial-gradient(140% 120% at 88% -12%,rgba(219,33,38,.42),rgba(219,33,38,.07) 46%,rgba(23,23,25,0) 72%),#17171B;
+  border:1px solid var(--v-line);border-radius:22px;padding:16px 14px}
+.v2-ring{position:relative;width:132px;height:132px;flex:none}
+.v2-ring svg{transform:rotate(-90deg);display:block}
+.v2-ctr{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.v2-ctr b{font-size:29px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
+.v2-ctr i{font-style:normal;font-size:9.5px;color:var(--v-mut);display:block;margin-top:3px}
+.v2-side{flex:1;min-width:0}
+.v2-mac{display:flex;align-items:center;gap:7px;margin-bottom:9px}
+.v2-mac .lb{width:40px;font-size:10.5px;font-weight:700;color:#C9CDD4}
+.v2-mac .bar{flex:1;height:6px;border-radius:99px;background:#2B2B31;overflow:hidden}
+.v2-mac .bar i{display:block;height:100%;border-radius:99px}
+.v2-mac .vl{width:56px;text-align:left;font-size:10px;color:var(--v-mut);font-variant-numeric:tabular-nums}
+.v2-addbtn{width:100%;margin-top:11px;background:#DB2126;color:#fff;border:0;border-radius:14px;padding:12px;
+  font:800 14px Cairo,system-ui,sans-serif;box-shadow:0 8px 20px rgba(219,33,38,.34);cursor:pointer}
+.v2-tiles{display:flex;gap:9px;margin-top:12px}
+.v2-tile{flex:1;background:var(--v-card);border:1px solid var(--v-line);border-radius:18px;padding:12px 10px;text-align:center}
+.v2-tile b{display:block;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
+.v2-tile i{font-style:normal;font-size:10.5px;color:var(--v-mut);display:block;margin-top:3px}
+.v2-chips{display:flex;gap:8px;margin-top:12px}
+.v2-chip{flex:1;background:var(--v-card);border:1px solid var(--v-line);border-radius:16px;padding:10px 6px;
+  text-align:center;font-family:inherit;color:inherit;cursor:pointer}
+.v2-chip b{display:block;font-size:11.5px;font-weight:700}
+.v2-chip i{font-style:normal;font-size:10px;color:var(--v-mut);display:block;margin-top:1px;font-variant-numeric:tabular-nums}
+.v2-chip.plus b{color:#FF6B6E}
+.v2-list{margin-top:12px;background:var(--v-card);border:1px solid var(--v-line);border-radius:20px;overflow:hidden}
+.v2-row{display:flex;align-items:center;gap:10px;width:100%;padding:14px 15px;background:transparent;border:0;
+  font-family:inherit;color:inherit;text-align:right;cursor:pointer}
+.v2-row+.v2-row{border-top:1px solid var(--v-line)}
+.v2-row .t{flex:1;font-size:14px;font-weight:600}
+.v2-row .v{font-size:12px;color:var(--v-mut);font-variant-numeric:tabular-nums}
+.v2-row .ch{color:#5B5B64;display:grid;place-items:center}
+.v2-row .ch svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.v2-week{display:flex;gap:6px;margin:14px 0 0}
+.v2-day{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;background:transparent;border:0;padding:0;font:inherit;cursor:pointer}
+.v2-day i{width:40px;height:40px;border-radius:50%;border:1.6px solid #2C2C31;display:grid;place-items:center;
+  font-style:normal;font-size:13px;font-weight:700;color:#8A8A94;font-variant-numeric:tabular-nums}
+.v2-day em{font-size:9.5px;color:var(--v-mut);font-style:normal;white-space:nowrap}
+.v2-day.has i{border-color:#4A4A52;color:#E5E7EB}
+.v2-day.on i{background:#DB2126;border-color:#DB2126;color:#fff;box-shadow:0 6px 16px rgba(219,33,38,.35)}
+.v2-day.on em{color:#fff;font-weight:700}
+.v2-sum{margin:13px 0 0;background:var(--v-card);border:1px solid var(--v-line);border-radius:20px;padding:15px 15px 13px;
+  display:flex;gap:14px;align-items:center}
+.v2-srows{flex:1;min-width:0}
+.v2-srow{display:flex;justify-content:space-between;align-items:baseline;padding:2px 0}
+.v2-srow span{font-size:12.5px;color:var(--v-mut)}
+.v2-srow b{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums}
+.v2-srow.big b{font-size:23px}
+.v2-srow.hr{border-top:1px solid var(--v-line);margin-top:6px;padding-top:8px}
+.v2-dots{display:grid;grid-template-columns:repeat(7,7px);grid-auto-rows:7px;gap:3px;flex:none}
+.v2-dots i{display:block;border-radius:1.5px;background:#2E2E34}
+.v2-dots i.f{background:#DB2126}
+.v2-macbox{margin:13px 0 0;background:var(--v-tile);border:1px solid var(--v-line);border-radius:18px;padding:12px 14px;
+  display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.v2-mcell .lb{font-size:10.5px;color:var(--v-mut)}
+.v2-mcell .vl{font-size:13.5px;font-weight:800;margin:2px 0 6px;font-variant-numeric:tabular-nums}
+.v2-mcell .vl small{font-size:10px;color:var(--v-mut2);font-weight:600}
+.v2-mbar{height:4px;border-radius:99px;background:#2B2B31;overflow:hidden}
+.v2-mbar i{display:block;height:100%;border-radius:99px}
+.v2-mbar.p i{background:#5AA9FF}.v2-mbar.c i{background:#3FBF7F}.v2-mbar.f i{background:#F0AA3C}
+.v2-meals{display:flex;flex-direction:column;gap:9px;margin:13px 0 0}
+.v2-meal{background:var(--v-card);border:1px solid var(--v-line);border-radius:20px;overflow:hidden}
+.v2-mhead{display:flex;align-items:center;gap:12px;padding:11px 13px}
+.v2-ic{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;flex:none}
+.v2-ic svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.v2-ic.a{background:rgba(240,170,60,.13);color:#F0AA3C}
+.v2-ic.b{background:rgba(90,169,255,.13);color:#5AA9FF}
+.v2-ic.c{background:rgba(255,120,90,.13);color:#FF785A}
+.v2-ic.d{background:rgba(167,120,255,.14);color:#A778FF}
+.v2-ic.u{background:rgba(255,255,255,.06);color:#9CA3AF}
+.v2-mtxt{flex:1;min-width:0;display:block}
+.v2-nm{font-size:17.5px;font-weight:700;line-height:1.25;display:block}
+.v2-sb{font-size:11.5px;color:var(--v-mut);margin-top:1px;font-variant-numeric:tabular-nums;display:block}
+.v2-add{width:38px;height:38px;border-radius:50%;background:#DB2126;border:0;display:grid;place-items:center;flex:none;
+  cursor:pointer;box-shadow:0 6px 16px rgba(219,33,38,.3)}
+.v2-add svg{width:18px;height:18px;stroke:#fff;stroke-width:2.4;fill:none;stroke-linecap:round}
+.v2-items{list-style:none;margin:0;padding:0 13px 4px}
+.v2-items li{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--v-line)}
+.v2-items .n{flex:1;min-width:0;font-size:13.5px;font-weight:600;line-height:1.4}
+.v2-items .n small{display:block;font-size:10.5px;color:var(--v-mut);font-weight:500;font-variant-numeric:tabular-nums}
+.v2-items .k{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:#E5E7EB;white-space:nowrap}
+.v2-items .x{width:26px;height:26px;border-radius:8px;background:transparent;border:1px solid var(--v-line);
+  color:#7A7A84;display:grid;place-items:center;cursor:pointer;flex:none}
+.v2-items .x svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.v2-copy{background:transparent;border:1px solid rgba(255,255,255,.16);color:#C9CDD4;border-radius:99px;padding:6px 10px;
+  font-family:inherit;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap;margin-inline-start:auto}
+.v2-seg{display:flex;align-items:center;justify-content:space-between;background:var(--v-card);border:1px solid var(--v-line);
+  border-radius:16px;height:52px;padding:0 6px;margin:14px 0 0}
+.v2-seg .arw{width:40px;height:40px;border:0;background:transparent;color:#D1D5DB;display:grid;place-items:center;
+  cursor:pointer;border-radius:12px}
+.v2-seg .arw svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.v2-seg .mid{font-size:15.5px;font-weight:700}
+.v2-tabs{display:flex;gap:26px;margin:18px 0 0;border-bottom:1px solid var(--v-line)}
+.v2-tab{font-size:14px;font-weight:700;color:var(--v-mut);padding:0 0 11px;position:relative;background:transparent;
+  border:0;font-family:inherit;cursor:pointer}
+.v2-tab.on{color:#fff}
+.v2-tab.on:after{content:"";position:absolute;bottom:-1px;right:0;left:0;height:3px;border-radius:3px;background:#DB2126}
+.v2-rcard{margin:16px 0 0;background:var(--v-card);border:1px solid var(--v-line);border-radius:20px;padding:15px 15px 10px}
+.v2-rcard .h{font-size:12.5px;color:var(--v-mut)}
+.v2-rcard .big{font-size:33px;font-weight:800;line-height:1.1;margin:1px 0 9px;font-variant-numeric:tabular-nums}
+.v2-meta{display:flex;justify-content:space-between;font-size:12.5px;color:var(--v-mut)}
+.v2-meta b{color:#fff;font-weight:700;font-variant-numeric:tabular-nums}
+.v2-chart{margin:18px 0 0;position:relative;height:190px;display:flex;align-items:flex-end;gap:6px}
+.v2-gl{position:absolute;left:0;right:0;border-top:1px solid rgba(255,255,255,.05)}
+.v2-goal{position:absolute;left:0;right:0;border-top:1.5px dashed #4B5563;z-index:2}
+.v2-bcol{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;z-index:1}
+.v2-bcol i{width:19px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#E7282E,#9E1216);display:block}
+.v2-bcol i.zero{background:#2B2B31;height:3px!important;border-radius:2px}
+.v2-bcol em{font-style:normal;font-size:9.5px;color:var(--v-mut);margin-top:8px;text-align:center;line-height:1.35;white-space:nowrap}
+.v2-bcol em b{display:block;font-size:11px;font-weight:700;color:#C7C7CF}
+.v2-bcol.on em b{color:#DB2126}
+.v2-rows{margin:14px 0 0;background:var(--v-card);border:1px solid var(--v-line);border-radius:20px;overflow:hidden}
+.v2-rrow{display:flex;align-items:center;gap:10px;padding:13px 15px;border-bottom:1px solid var(--v-line)}
+.v2-rrow:last-child{border-bottom:0}
+.v2-rrow.head{padding:11px 15px;background:var(--v-tile)}
+.v2-dot{width:11px;height:11px;border-radius:3px;flex:none}
+.v2-rrow .rn{flex:1;font-size:15px;font-weight:600}
+.v2-rrow.head .rn{font-size:11px;color:var(--v-mut2);font-weight:600}
+.v2-rrow .rp{font-size:13px;color:var(--v-mut);font-variant-numeric:tabular-nums;width:58px;text-align:center}
+.v2-rrow .rk{font-size:13.5px;font-weight:700;font-variant-numeric:tabular-nums;width:62px;text-align:left}
+.v2-rrow.head .rp,.v2-rrow.head .rk{font-weight:600;color:var(--v-mut2);font-size:11px}
+.v2-mrow{display:flex;align-items:center;gap:12px;padding:13px 15px;border-bottom:1px solid var(--v-line)}
+.v2-mrow:last-child{border-bottom:0}
+.v2-mrow .mn{width:52px;font-size:13px;font-weight:700}
+.v2-mrow .mb{flex:1;height:6px;border-radius:99px;background:#2B2B31;overflow:hidden}
+.v2-mrow .mb i{display:block;height:100%;border-radius:99px}
+.v2-mrow .mv{width:96px;text-align:left;font-size:12.5px;color:var(--v-mut);font-variant-numeric:tabular-nums}
+.v2-prof{display:flex;align-items:center;gap:14px;margin:16px 0 0}
+.v2-av{width:64px;height:64px;border-radius:22px;background:var(--v-card2);border:1px solid var(--v-line);
+  display:grid;place-items:center;flex:none;color:#9CA3AF}
+.v2-av svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.v2-prof .pi{flex:1;min-width:0;text-align:right;display:block}
+.v2-prof .nm{font-size:19px;font-weight:800;display:block}
+.v2-prof .em{font-size:11.5px;color:var(--v-mut);direction:ltr;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.v2-badge{display:inline-flex;align-items:center;gap:5px;margin-top:6px;background:rgba(63,191,127,.12);color:#5FD79B;
+  font-size:11px;font-weight:700;padding:4px 9px;border-radius:99px}
+.v2-chips2{display:flex;gap:9px;margin:16px 0 0}
+.v2-chip2{flex:1;background:var(--v-card);border:1px solid var(--v-line);border-radius:16px;padding:11px 10px;
+  display:flex;align-items:center;gap:8px;min-width:0}
+.v2-chip2 svg{width:17px;height:17px;fill:none;stroke:#D1D5DB;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.v2-chip2 b{font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v2-grp{margin:14px 0 0;background:var(--v-card);border:1px solid var(--v-line);border-radius:20px;overflow:hidden}
+.v2-grow{display:flex;align-items:center;gap:12px;padding:14px 15px;border-bottom:1px solid var(--v-line);width:100%;
+  background:transparent;border-left:0;border-right:0;border-top:0;font-family:inherit;color:inherit;text-align:right;cursor:pointer}
+.v2-grow:last-child{border-bottom:0}
+.v2-grow .gi{width:34px;height:34px;border-radius:11px;background:var(--v-tile);border:1px solid var(--v-line);
+  display:grid;place-items:center;flex:none}
+.v2-grow .gi svg{width:17px;height:17px;fill:none;stroke:#C9CDD4;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.v2-grow .gt{flex:1;font-size:15px;font-weight:600}
+.v2-grow .gv{font-size:12px;color:var(--v-mut);font-variant-numeric:tabular-nums}
+.v2-grow .ch{color:#5B5B64;display:grid;place-items:center}
+.v2-grow .ch svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.v2-note{font-size:11.5px;color:var(--v-mut2);line-height:1.9;margin:14px 2px 0}
+.v2-mealseg{display:flex;gap:6px;background:#171719;border:1px solid rgba(255,255,255,.075);border-radius:16px;
+  padding:5px;margin:0 0 14px}
+.v2-mealseg button{flex:1;background:transparent;border:0;border-radius:12px;padding:9px 4px;font-family:inherit;
+  font-size:12.5px;font-weight:700;color:#9CA3AF;cursor:pointer}
+.v2-mealseg button.on{background:#DB2126;color:#fff}
+html[dir="rtl"] .v2 .arw svg,html[dir="rtl"] .v2-row .ch svg,html[dir="rtl"] .v2-grow .ch svg{transform:scaleX(-1)}
+
 </style>
 </head>
 <body>
@@ -1018,69 +1186,7 @@ nav.tabs button.on span{color:#FF666B}
 
   <!-- ============ الرئيسية ============ -->
   <section id="view-home">
-    <div class="hero">
-      <div class="hero-grid">
-        <div class="hero-txt">
-          <span class="pill"><i></i><span data-i18n="hero.pill">منصة تعليمية وتطبيق عملي للتغذية</span></span>
-          <h1 class="hdisplay"><span data-i18n="hero.h1a">اعرف رقمك.</span><em data-i18n="hero.h1b">وابني نظامك عليه.</em></h1>
-          <p class="sub-c" data-i18n="hero.sub">دليل تغذية كامل، حاسبة على بياناتك، وقاعدة أكل مصري بأكتر من ١٢٠ صنف. تتعلم المبدأ الأول، وبعدها تاخد قرارك بالرقم مش بالتخمين.</p>
-          <div class="btnrow">
-            <button class="primary" id="heroCalc"><span data-i18n="hero.cta1">احسب احتياجك</span><svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg></button>
-            <button class="btnghost" id="heroGuide" data-i18n="hero.cta2">افتح الدليل</button>
-          </div>
-          <div class="metarow">
-            <span><svg viewBox="0 0 24 24"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v18H6.5A2.5 2.5 0 0 0 4 22z"/></svg><b data-i18n="meta.pages">١٠ فصول · ٣٧ صفحة</b></span>
-            <span><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><b data-i18n="meta.foods">١٢٠+ صنف</b></span>
-            <span><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><b data-i18n="meta.lang">عربي وإنجليزي</b></span>
-          </div>
-        </div>
-
-        <div class="hcalc" id="hcalc">
-          <div class="hcalc-top"><span class="htag">LIVE</span><b data-i18n="hcalc.title">لوحة سعراتك</b></div>
-          <div class="hout">
-            <div class="lb" data-i18n="hcalc.lb">احتياجك اليومي التقديري</div>
-            <div class="big"><span id="hKcal" class="num">—</span><small data-i18n="unit.kcal">سعرة</small></div>
-            <div class="hbar"><i id="hBar"></i></div>
-            <div class="hbar-lb"><span data-i18n="hcalc.b1">حرق أساسي</span><span data-i18n="hcalc.b2">هدف اليوم</span></div>
-          </div>
-          <div class="htiles">
-            <div class="htile"><em>P</em><span data-i18n="macro.p">بروتين</span><b><span id="hP" class="num">—</span> <small data-i18n="unit.g">جم</small></b></div>
-            <div class="htile"><em>C</em><span data-i18n="macro.c">كارب</span><b><span id="hC" class="num">—</span> <small data-i18n="unit.g">جم</small></b></div>
-            <div class="htile"><em>F</em><span data-i18n="macro.f">دهون</span><b><span id="hF" class="num">—</span> <small data-i18n="unit.g">جم</small></b></div>
-          </div>
-          <div class="hfields">
-            <div class="hf"><label data-i18n="calc.age">السن (سنة)</label><input id="hAge" type="number" inputmode="numeric" placeholder="30" min="12" max="90"></div>
-            <div class="hf"><label data-i18n="calc.weight">الوزن (كجم)</label><input id="hWeight" type="number" inputmode="decimal" placeholder="85" min="30" max="250"></div>
-            <div class="hf"><label data-i18n="calc.height">الطول (سم)</label><input id="hHeight" type="number" inputmode="numeric" placeholder="175" min="120" max="220"></div>
-          </div>
-          <div class="hseg" id="hGoalSeg">
-            <button data-v="cut" class="on" data-i18n="goal.cut">خفض −15%</button>
-            <button data-v="keep" data-i18n="goal.keep">محافظة</button>
-            <button data-v="bulk" data-i18n="goal.bulk">زيادة +10%</button>
-          </div>
-          <button class="linkbtn" id="hMore" data-i18n="hcalc.more">افتح الحاسبة بالتفصيل</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="sect">
-      <div class="panel">
-        <div class="panel-top"><span class="htag">LEARN • TRACK • IMPROVE</span><b data-i18n="home.panel">سجل النهاردة</b></div>
-        <div class="panel-in">
-          <div class="lb" data-i18n="home.left">فاضل من هدفك</div>
-          <div class="big"><span id="hLeft" class="num">2,000</span><small data-i18n="unit.kcal">سعرة</small></div>
-          <div class="hbar"><i id="hTodayBar"></i></div>
-          <div class="hbar-lb"><span id="hNow">0</span><span id="hGoal">2,000</span></div>
-        </div>
-        <div class="ptiles">
-          <div class="ptile p"><em>P</em><span data-i18n="macro.p">بروتين</span><b><span id="hTodayP" class="num">0</span> / <span id="hTodayPg" class="num">0</span></b></div>
-          <div class="ptile c"><em>C</em><span data-i18n="macro.c">كارب</span><b><span id="hTodayC" class="num">0</span> / <span id="hTodayCg" class="num">0</span></b></div>
-          <div class="ptile f"><em>F</em><span data-i18n="macro.f">دهون</span><b><span id="hTodayF" class="num">0</span> / <span id="hTodayFg" class="num">0</span></b></div>
-        </div>
-        <button class="linkbtn" id="hTodayGo" data-i18n="home.go">افتح سجل اليوم</button>
-        <p class="pnote" data-i18n="home.note">الرقم ده تقديري، وبيتظبط على بياناتك لما تحسب احتياجك.</p>
-      </div>
-    </div>
+    <div class="v2" id="v2Home"></div>
 
     <div class="sect">
       <div class="sect-head">
@@ -1118,6 +1224,8 @@ nav.tabs button.on span{color:#FF666B}
 
   <!-- ============ اليوم ============ -->
   <section id="view-today" class="hidden narrow">
+    <div class="v2" id="v2Today"></div>
+    <div id="legacyToday" class="hidden">
     <h1 data-i18n="today.title">النهاردة</h1>
     <div class="card">
       <div class="kcal-row">
@@ -1135,6 +1243,7 @@ nav.tabs button.on span{color:#FF666B}
     <div id="goalHint" class="hint hidden"></div>
     <div class="list-head"><h2 data-i18n="today.eaten">اللي اتاكل</h2><span id="itemsCount"></span></div>
     <ul class="items" id="todayList"></ul>
+    </div>
     <button class="primary" id="goAdd" style="margin-top:16px" data-i18n="today.add">ضيف أكل</button>
   </section>
 
@@ -1142,6 +1251,12 @@ nav.tabs button.on span{color:#FF666B}
   <section id="view-add" class="hidden narrow">
     <button class="backchip" data-go="home"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg><span data-i18n="common.back">رجوع</span></button>
     <h1 data-i18n="add.title">ضيف أكل</h1>
+    <div class="v2-mealseg" id="mealSeg">
+      <button type="button" data-m="b" data-i18n="meal.b">الفطار</button>
+      <button type="button" data-m="l" data-i18n="meal.l">الغدا</button>
+      <button type="button" data-m="d" data-i18n="meal.d">العشا</button>
+      <button type="button" data-m="s" data-i18n="meal.s">سناكس</button>
+    </div>
     <div class="searchbox">
       <input id="q" type="search" data-i18n-ph="add.search" placeholder="دوّر: فول، فراخ، رز، بيض…" autocomplete="off">
       <span class="si"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></span>
@@ -1157,6 +1272,9 @@ nav.tabs button.on span{color:#FF666B}
 
   <!-- ============ حسابي ============ -->
   <section id="view-calc" class="hidden narrow">
+    <div class="v2" id="v2Settings"></div>
+    <div id="legacyCalc" class="hidden">
+    <button class="backchip" id="v2CalcBack"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg><span data-i18n="set.back">رجوع لحسابي</span></button>
     <h1 data-i18n="calc.title">احتياجك اليومي</h1>
     <div class="card">
       <div class="field"><label data-i18n="calc.sex">النوع</label>
@@ -1198,11 +1316,13 @@ nav.tabs button.on span{color:#FF666B}
       <button class="primary" id="saveGoal" style="margin-top:6px" data-i18n="calc.save">استخدم الأرقام دي</button>
       <p class="note" style="margin-top:12px" data-i18n="calc.note">الأرقام تقديرية بمعادلة Mifflin-St Jeor، ومش بديل عن دكتور أو أخصائي تغذية. لو عندك مرض أو بتاخد دوا، ارجع لطبيبك.</p>
     </div>
+    </div>
   </section>
 
   <!-- ============ التقدم ============ -->
   <section id="view-progress" class="hidden narrow">
-    <div class="accrow" id="accRow"><span class="acclbl" data-i18n="acc.signed">مسجل دخول</span><b id="accEmail" dir="ltr">—</b><button id="accOut" data-i18n="acc.out">خروج</button></div>
+    <div class="v2" id="reportTop"></div>
+    <div class="accrow hidden" id="accRow"><span class="acclbl" data-i18n="acc.signed">مسجل دخول</span><b id="accEmail" dir="ltr">—</b><button id="accOut" data-i18n="acc.out">خروج</button></div>
     <h1 data-i18n="prog.title">متابعة التقدم</h1>
     <p class="sub" data-i18n="prog.sub">سجّل وزنك ومحيط وسطك مرة في الأسبوع، وشوف الاتجاه على المدى الطويل. الرقم اللي بيتحرك ببطء وثبات هو اللي بيفرق.</p>
     <div class="card">

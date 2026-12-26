@@ -30,8 +30,6 @@
   {id:'u173423', en:"Egg, whole, cooked", cat:'بروتين', kcal:196, p:13.6, c:0.8, f:14.8, u:['100 جم',100], src:'usda'},
   {id:'u171477', ar:"صدور فراخ مشوية", en:"Grilled chicken breast", cat:'بروتين', kcal:165, p:31.0, c:0.0, f:3.6, u:['100 جم',100], src:'usda'},
   {id:'u172544', ar:"لحمة ضاني مفرومة", en:"Lamb, ground, cooked", cat:'بروتين', kcal:283, p:24.8, c:0.0, f:19.6, u:['100 جم',100], src:'usda'},
-  {id:'u167812', ar:"لحم خنزير", en:"Pork, belly, raw", cat:'بروتين', kcal:518, p:9.3, c:0.0, f:53.0, u:['100 جم',100], src:'usda'},
-  {id:'u167903', en:"Pork, ground, cooked", cat:'بروتين', kcal:297, p:25.7, c:0.0, f:20.8, u:['100 جم',100], src:'usda'},
   {id:'u172388', ar:"وراك فراخ مشوية", en:"Roasted chicken thigh", cat:'بروتين', kcal:179, p:24.8, c:0.0, f:8.2, u:['100 جم',100], src:'usda'},
   {id:'u171986', ar:"تونة في الماء", en:"Tuna in water", cat:'بروتين', kcal:116, p:25.5, c:0.0, f:0.8, u:['100 جم',100], src:'usda'},
   {id:'u171506', ar:"رومي", en:"Turkey, Ground, cooked", cat:'بروتين', kcal:203, p:27.4, c:0.0, f:10.4, u:['100 جم',100], src:'usda'},
