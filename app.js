@@ -587,23 +587,61 @@
       '<button type="button" data-plate="' + esc(f.id) + '" title="' + (isEN() ? 'Add to plate' : 'ضيف للطبق') + '" style="margin-inline-start:8px;width:30px;height:30px;flex:0 0 30px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(219,33,38,.14);color:#fff;font-size:17px;line-height:1;cursor:pointer">+</button>' +
       '</li>';
   }
-  function score(f, q) {
-    var ar = norm(f.ar), en = norm(f.en);
-    if (ar.indexOf(q) === 0) return 0;
-    if (ar.indexOf(q) > -1) return 1;
-    if (en.indexOf(q) === 0) return 2;
-    if (en.indexOf(q) > -1) return 3;
-    return 4;
+  /* تطبيع البحث بس: بيوحّد الهمزات والتاء المربوطة والياء، وشايل التشكيل والتطويل.
+     مش بيلمس أي اسم أو بيانات — اللي بيتخزن وبيتعرض زي ما هو. */
+  function snorm(s) {
+    return (s || '').toString().toLowerCase()
+      .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+      .replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
+      .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
+      .replace(/\s+/g, ' ').trim();
+  }
+  /* أشكال الاسم: زي ما هو، وكمان من غير الألف اللي في الأول —
+     عشان «أرز» و«ارز» و«رز» كلهم يوصلوا لنفس الأكلة. */
+  function sforms(s) {
+    var n = snorm(s), out = [n];
+    if (n.length > 1 && n.charAt(0) === 'ا') out.push(n.slice(1));
+    return out;
+  }
+  function smatch(name, qf) {
+    var f = sforms(name), i, j;
+    for (i = 0; i < f.length; i++) {
+      if (!f[i]) continue;
+      for (j = 0; j < qf.length; j++) { if (f[i].indexOf(qf[j]) > -1) return true; }
+    }
+    return false;
+  }
+  /* الترتيب: الاسم بالظبط، بعده اللي بيبدأ بالكلمة، بعده اللي فيه الكلمة. */
+  function srank(name, qf) {
+    var f = sforms(name), best = 9, i, j;
+    for (i = 0; i < f.length; i++) {
+      if (!f[i]) continue;
+      for (j = 0; j < qf.length; j++) {
+        var q = qf[j];
+        if (!q) continue;
+        var r = f[i] === q ? 0 : f[i].indexOf(q) === 0 ? 1 : f[i].indexOf(q) > -1 ? 2 : 9;
+        if (r < best) best = r;
+      }
+    }
+    return best;
+  }
+  function score(f, qf) {
+    var a = srank(f.ar, qf);
+    if (a < 9) return a;
+    var e = srank(f.en, qf);
+    if (e < 9) return 3 + Math.min(e, 2);
+    return 6;
   }
   function renderResults() {
-    var q = norm($('#q').value);
+    var q = snorm($('#q').value);
+    var qf = q ? sforms(q) : [];
     var out = FOODS.filter(function (f) {
       if (curCat !== 'الكل' && f.cat !== curCat) return false;
       if (!q) return true;
-      return norm(f.ar).indexOf(q) > -1 || norm(f.en).indexOf(q) > -1;
+      return smatch(f.ar, qf) || smatch(f.en, qf);
     });
     out = out.slice().sort(function (a, b) {
-      if (q) { var d = score(a, q) - score(b, q); if (d) return d; }
+      if (q) { var d = score(a, qf) - score(b, qf); if (d) return d; }
       return (b.pop ? 1 : 0) - (a.pop ? 1 : 0);
     });
     var totalHits = out.length;
