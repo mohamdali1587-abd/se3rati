@@ -1154,6 +1154,8 @@ nav.tabs button.on span{color:#FF666B}
 .v2-mealseg button.on{background:#DB2126;color:#fff}
 html[dir="rtl"] .v2 .arw svg,html[dir="rtl"] .v2-row .ch svg,html[dir="rtl"] .v2-grow .ch svg{transform:scaleX(-1)}
 
+.v2-wknav{height:46px;margin:12px 0 0}
+.v2-wknav .mid{font-size:13.5px}
 </style>
 </head>
 <body>
@@ -1522,6 +1524,12 @@ html[dir="rtl"] .v2 .arw svg,html[dir="rtl"] .v2-row .ch svg,html[dir="rtl"] .v2
     <div class="grab"></div>
     <h3 id="shName">—</h3>
     <div class="sub" id="shSub"></div>
+    <div class="v2-mealseg" id="sheetSeg" style="display:none">
+      <button type="button" data-sm="b" data-i18n="meal.b">الفطار</button>
+      <button type="button" data-sm="l" data-i18n="meal.l">الغدا</button>
+      <button type="button" data-sm="d" data-i18n="meal.d">العشا</button>
+      <button type="button" data-sm="s" data-i18n="meal.s">سناكس</button>
+    </div>
     <div class="seg" id="modeSeg"><button data-v="g" class="on" data-i18n="sheet.g">بالجرام</button><button data-v="s" data-i18n="sheet.s">بالحصة</button></div>
     <div class="qty">
       <button id="plus" aria-label="+">+</button>

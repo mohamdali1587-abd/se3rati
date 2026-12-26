@@ -94,7 +94,7 @@
     var x = new Date(dk + 'T12:00:00');
     return isNaN(x.getTime()) ? dk : shortDay(x) + ' ' + x.getDate();
   }
-  var v2 = { day: todayKey(), rtab: 'kcal', woff: 0 };
+  var v2 = { day: todayKey(), rtab: 'kcal', woff: 0, doff: 0 };
   var curMeal = mealByHour();
 
 
@@ -411,7 +411,9 @@
 
   /* ---------- شيت الإضافة ---------- */
   function openSheet(food, entry, day) {
-    sheetState = { food: food, entry: entry || null, mode: 'g', touched: !!entry, day: day || todayKey() };
+    sheetState = { food: food, entry: entry || null, mode: 'g', touched: !!entry, day: day || todayKey(),
+      slot: entry ? entryMeal(entry) : (curMeal || mealByHour()) };
+    paintSheetSeg();
     $('#shName').textContent = fname(food);
     $('#shSub').innerHTML =
       (food.en ? '<div style="direction:ltr;text-align:right;font-size:11px;opacity:.85;margin-bottom:3px">' + food.en + '</div>' : '') +
@@ -478,6 +480,7 @@
     var data = { fid: f.id, ar: f.ar, en: f.en, grams: Math.round(g), kcal: f.kcal * r, p: f.p * r, c: f.c * r, f: f.f * r };
     if (sheetState.entry) {
       Object.assign(sheetState.entry, data);
+      if (sheetState.slot) sheetState.entry.m = sheetState.slot;
       toast(T('toast.edited'));
     } else {
       data.id = uuid(); data.ts = Date.now();
@@ -1037,7 +1040,15 @@
     var dk = v2.day || todayKey();
     var tot = dayTotals(dk), tg = target();
     var left = Math.round(tg.kcal - tot.k);
-    var strip = weekDays(0).map(function (d) {
+    var days = weekDays(v2.doff);
+    var wkLabel = v2.doff === 0 ? T('rep.thisWeek') : v2.doff === -1 ? T('rep.lastWeek')
+      : T('rep.weekOf') + ' ' + days[0].getDate() + ' ' + (isEN() ? EN_MON[days[0].getMonth()] : AR_MON[days[0].getMonth()]);
+    var wkNav = '<div class="v2-seg v2-wknav"><button class="arw" data-doff="1" aria-label="' + T('rep.thisWeek') + '">' +
+      '<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>' +
+      '<span class="mid">' + wkLabel + '</span>' +
+      '<button class="arw" data-doff="-1" aria-label="' + T('rep.lastWeek') + '">' +
+      '<svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button></div>';
+    var strip = days.map(function (d) {
       var k = dayKeyOf(d), has = dayItems(k).length > 0, on = k === dk;
       return '<button class="v2-day' + (has ? ' has' : '') + (on ? ' on' : '') + '" data-day="' + k + '">' +
         '<i>' + d.getDate() + '</i><em>' + shortDay(d) + '</em></button>';
@@ -1054,7 +1065,7 @@
     if (dayItems(dk).filter(function (e) { return entryMeal(e) === 'unspecified'; }).length) meals += mealCard(dk, 'unspecified');
     host.innerHTML =
       '<div class="v2-titles"><h1>' + dayTitle(dk) + '</h1><span class="v2-d">' + dateLabel(new Date(dk + 'T12:00:00')) + '</span></div>' +
-      '<div class="v2-week">' + strip + '</div>' +
+      wkNav + '<div class="v2-week">' + strip + '</div>' +
       '<div class="v2-sum"><div class="v2-srows">' +
         '<div class="v2-srow big"><span>' + (left >= 0 ? T('home.left') : T('home.over')) + '</span><b>' + fmt(Math.abs(left)) + '</b></div>' +
         '<div class="v2-srow"><span>' + T('home.eaten') + '</span><b>' + fmt(tot.k) + '</b></div>' +
@@ -1064,6 +1075,9 @@
         mcell(T('macro.p'), tot.p, tg.p, 'p') + mcell(T('macro.c'), tot.c, tg.c, 'c') + mcell(T('macro.f'), tot.f, tg.f, 'f') +
       '</div>' +
       '<div class="v2-meals">' + meals + '</div>';
+    $$('[data-doff]', host).forEach(function (b) {
+      b.addEventListener('click', function () { setWeek(v2.doff + parseInt(b.dataset.doff, 10)); });
+    });
     $$('[data-day]', host).forEach(function (b) {
       b.addEventListener('click', function () { v2.day = b.dataset.day; renderTodayV2(); });
     });
@@ -1094,6 +1108,25 @@
     curMeal = slot || mealByHour();
     setTab('add');
     paintMealSeg();
+  }
+  function paintSheetSeg() {
+    var seg = $('#sheetSeg');
+    if (!seg) return;
+    var editing = !!(sheetState && sheetState.entry);
+    seg.style.display = editing ? 'flex' : 'none';
+    $$('button', seg).forEach(function (b) {
+      b.classList.toggle('on', !!(sheetState && b.dataset.sm === sheetState.slot));
+    });
+  }
+  /* التنقل بين أسابيع شاشة اليوم، بنفس أسلوب التقرير: من غير ما نروح للمستقبل. */
+  function setWeek(off) {
+    if (off > 0) off = 0;
+    var cur = new Date((v2.day || todayKey()) + 'T12:00:00');
+    var idx = isNaN(cur.getTime()) ? 0 : (cur.getDay() + 1) % 7;
+    var w = weekDays(off);
+    v2.doff = off;
+    v2.day = dayKeyOf(w[idx]);
+    renderTodayV2();
   }
   function paintMealSeg() {
     var seg = $('#mealSeg');
@@ -1997,6 +2030,13 @@
     $('#goAdd').addEventListener('click', function () {
       openAddFor(mealByHour());
       setTimeout(function () { $('#q').focus(); }, 60);
+    });
+    var sseg = $('#sheetSeg');
+    if (sseg) sseg.addEventListener('click', function (ev) {
+      var b = ev.target.closest('button[data-sm]');
+      if (!b || !sheetState) return;
+      sheetState.slot = b.dataset.sm;
+      paintSheetSeg();
     });
     var seg = $('#mealSeg');
     if (seg) seg.addEventListener('click', function (ev) {
