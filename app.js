@@ -1012,7 +1012,8 @@
   /* ---------- الشكل الجديد: شاشة النهاردة ---------- */
   function entryRow(e) {
     var sub = fmt(e.grams) + ' ' + T('unit.g') + ' · ' + (isEN() ? 'P ' : 'ب ') + d1(e.p) + ' · ' + (isEN() ? 'C ' : 'ك ') + d1(e.c) + ' · ' + (isEN() ? 'F ' : 'د ') + d1(e.f);
-    return '<li><span class="n">' + esc((isEN() && e.en) ? e.en : e.ar) + '<small>' + sub + '</small></span>' +
+    return '<li data-edit="' + esc(e.id) + '" role="button" tabindex="0" aria-label="' + T('meal.edit') + '">' +
+      '<span class="n">' + esc((isEN() && e.en) ? e.en : e.ar) + '<small>' + sub + '</small></span>' +
       '<span class="k">' + fmt(e.kcal) + '</span>' +
       '<button class="x" data-del="' + esc(e.id) + '" aria-label="' + T('common.delete') + '">' +
       '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></li>';
@@ -1088,7 +1089,25 @@
       b.addEventListener('click', function () { copyYesterday(b.dataset.copy); });
     });
     $$('[data-del]', host).forEach(function (b) {
-      b.addEventListener('click', function () { deleteEntry(dk, b.dataset.del); toast(T('toast.deleted')); });
+      b.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        deleteEntry(dk, b.dataset.del);
+        toast(T('toast.deleted'));
+      });
+    });
+    /* دوس على الصف يفتح شيت التعديل — الكمية والوجبة. زر الحذف بيفضل شغال لوحده. */
+    function editEntry(id) {
+      var e = dayItems(dk).filter(function (x) { return x.id === id; })[0];
+      if (e) openSheet(foodFromEntry(e), e, dk);
+    }
+    $$('[data-edit]', host).forEach(function (li) {
+      li.addEventListener('click', function (ev) {
+        if (ev.target.closest('[data-del]')) return;
+        editEntry(li.dataset.edit);
+      });
+      li.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); editEntry(li.dataset.edit); }
+      });
     });
   }
   function copyYesterday(mk) {
