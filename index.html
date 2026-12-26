@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>اعرف جسمك</title>
-<meta name="theme-color" content="#0B0B0C">
+<meta name="theme-color" content="#080D16">
 <meta name="description" content="احسب احتياجك اليومي وسجّل أكل اليوم بالسعرات والماكروز">
 <meta name="application-name" content="اعرف جسمك">
 <meta property="og:type" content="website">
@@ -648,6 +648,342 @@ nav.tabs button.on svg{color:#ff555b;filter:drop-shadow(0 0 5px rgba(219,33,38,.
 }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
+
+
+/* ================= Coach Gado visual system v3 ================= */
+:root{
+  --bg:#080D16;
+  --panel:#111827;
+  --card:#1A1A1B;
+  --card2:#242426;
+  --line:#303036;
+  --line2:#3A3A42;
+  --txt:#FFFFFF;
+  --mut:#A7A7B0;
+  --red:#DB2126;
+  --red2:#B7181D;
+  --green:#DB2126;
+  --r:20px;
+  --pad:16px;
+}
+html{background:var(--bg);scroll-behavior:smooth}
+body{
+  background:
+    radial-gradient(ellipse at 50% -18%,rgba(219,33,38,.10),transparent 48%),
+    var(--bg);
+  color:#fff;
+  padding-bottom:calc(92px + env(safe-area-inset-bottom));
+}
+header.top{
+  background:rgba(17,24,39,.96);
+  border-bottom:1px solid rgba(255,255,255,.07);
+  padding:12px 0;
+  backdrop-filter:blur(18px) saturate(150%);
+}
+.top .wrap{min-height:52px}
+.brand{gap:11px}
+.logo{
+  width:46px;height:46px;border-radius:15px;
+  background:var(--red);border:0;
+  box-shadow:0 6px 18px rgba(219,33,38,.22);
+}
+.logo i{
+  width:auto;height:auto;background:none;box-shadow:none;
+  color:#fff;font-size:27px;font-weight:900;line-height:1;
+}
+.logo i:before{content:"G"}
+.brand b{font-size:17px;letter-spacing:0;font-weight:850}
+.brand span{font-size:9px;letter-spacing:1.25px;color:#B7B7C0;font-weight:700}
+.top-right{display:flex;align-items:center;gap:9px}
+.date{font-size:11px;color:#B7B7C0}
+.langbtn{
+  width:40px;height:40px;border-radius:50%;
+  background:#252B38;border:1px solid rgba(255,255,255,.06);
+  color:#fff;
+}
+.langbtn svg{width:17px;height:17px}
+.main{padding-top:16px}
+h1{font-size:25px;letter-spacing:-.35px}
+h2{letter-spacing:-.2px}
+.card{
+  background:linear-gradient(145deg,#202027,#17171B);
+  border:1px solid rgba(255,255,255,.065);
+  border-radius:20px;
+  box-shadow:0 8px 22px rgba(0,0,0,.14);
+  padding:17px;
+}
+.hero{
+  background:linear-gradient(145deg,#171C28 0%,#111827 62%,#211316 100%);
+  border:1px solid rgba(255,255,255,.07);
+  border-radius:24px;
+  padding:20px 17px;
+  overflow:hidden;
+  position:relative;
+}
+.hero:after{
+  content:"";position:absolute;inset:auto -70px -110px auto;
+  width:230px;height:230px;border-radius:50%;
+  background:rgba(219,33,38,.10);filter:blur(3px);pointer-events:none;
+}
+.hero-grid{position:relative;z-index:1}
+.pill{
+  background:rgba(219,33,38,.13);
+  border:1px solid rgba(219,33,38,.30);
+  color:#FFB9BB;border-radius:99px;
+}
+.pill i{background:var(--red)}
+.hdisplay{font-size:clamp(27px,7vw,38px);line-height:1.35}
+.hdisplay em{color:#FF5A60;font-style:normal}
+.sub-c{color:#B9BAC3}
+.hcalc,.panel{
+  background:linear-gradient(150deg,#24242A,#17171B)!important;
+  border:1px solid rgba(255,255,255,.08)!important;
+  border-radius:20px!important;
+  box-shadow:0 10px 24px rgba(0,0,0,.18);
+}
+.htile,.ptile,.res>div{
+  background:#111827!important;
+  border:1px solid rgba(255,255,255,.06);
+  border-radius:14px;
+}
+.htile em,.ptile em{background:rgba(219,33,38,.16)!important;color:#FF666B!important}
+.hbar,.bar,.mbar{background:#34343B!important}
+.hbar>i,.bar>i,.mbar>i{
+  background:linear-gradient(90deg,#A9151A,#DB2126)!important;
+}
+.macro.p .mbar>i,.macro.c .mbar>i,.macro.f .mbar>i{background:var(--red)!important}
+.macro.p .mbar,.macro.c .mbar,.macro.f .mbar{background:#34343B}
+.goalbox{
+  background:linear-gradient(140deg,rgba(219,33,38,.19),rgba(219,33,38,.055));
+  border-color:rgba(219,33,38,.35);
+}
+.goalbox b{color:#FF686D}
+button.primary,.primary{
+  background:linear-gradient(135deg,#E52A30,#B7181D)!important;
+  border:1px solid rgba(255,255,255,.12)!important;
+  border-radius:15px!important;
+  box-shadow:0 7px 20px rgba(219,33,38,.22);
+}
+.btnghost,.ghost,.linkbtn{color:#F1A3A6}
+.btnghost{border-color:rgba(219,33,38,.35)!important}
+input,select,textarea,.field input,.field select,.searchbox input{
+  background:#111827!important;
+  border:1px solid #34343D!important;
+  color:#fff!important;
+}
+input:focus,select:focus,textarea:focus,.field input:focus,.field select:focus{
+  border-color:rgba(219,33,38,.8)!important;
+  box-shadow:0 0 0 3px rgba(219,33,38,.13)!important;
+}
+.seg button,.chip{
+  background:#1B202B;border-color:#34343D;color:#C4C5CC;
+}
+.seg button.on,.chip.on{
+  background:var(--red)!important;border-color:var(--red)!important;color:#fff!important;
+}
+ul.items li,ul.foods li,.acad>*,.tools>*{
+  background:linear-gradient(145deg,#20242E,#171B24)!important;
+  border:1px solid rgba(255,255,255,.065)!important;
+  border-radius:17px!important;
+}
+ul.items li{padding:13px!important}
+ul.foods li{min-height:82px}
+ul.foods li .kc{
+  color:#fff!important;background:rgba(219,33,38,.16)!important;
+  border:1px solid rgba(219,33,38,.23);
+}
+.food-thumb{border-radius:14px;border:1px solid rgba(255,255,255,.1)}
+.list-head{margin-top:24px}
+.list-head h2{font-size:17px}
+.empty{
+  background:#151B26;border:1px dashed #454550;color:#B9BAC3;
+  border-radius:16px;
+}
+.hint,.g-note{
+  background:rgba(219,33,38,.09)!important;
+  border-color:rgba(219,33,38,.28)!important;
+  color:#F2D4D5!important;
+}
+nav.tabs{
+  background:rgba(17,24,39,.97)!important;
+  border-top:1px solid rgba(255,255,255,.09)!important;
+  box-shadow:0 -10px 30px rgba(0,0,0,.28);
+  padding:7px 0 calc(8px + env(safe-area-inset-bottom));
+}
+nav.tabs .wrap{gap:3px}
+nav.tabs button{
+  color:#8F929D!important;
+  border-radius:13px!important;
+  font-size:10.5px;
+  font-weight:700;
+  padding:7px 1px 5px;
+}
+nav.tabs button svg{width:23px;height:23px;stroke-width:2}
+nav.tabs button.on{
+  color:#fff!important;
+  background:rgba(219,33,38,.13)!important;
+}
+nav.tabs button.on svg{color:#FF555B;filter:drop-shadow(0 0 5px rgba(219,33,38,.28))}
+nav.tabs button.on span{color:#FF666B}
+.toast{
+  background:#24242A!important;border:1px solid rgba(255,255,255,.12)!important;
+}
+.sheet .box,.gate .ibox{
+  background:linear-gradient(155deg,#20242E,#111827)!important;
+  border:1px solid rgba(255,255,255,.09)!important;
+}
+.intro,.gate{background:var(--bg)}
+.intro .imark,.gate .glogo{background:linear-gradient(135deg,#E52A30,#991419)}
+.intro .ilist li{background:#171D28;border-color:rgba(255,255,255,.07)}
+.intro .ilist b,.g-chead .g-cnum{color:#FF686D}
+.g-formula,table.g-t th{background:#101722}
+.g-ex{background:#171D28}
+.g-h2:before,.g-ul li:before{background:var(--red)}
+.g-note b,.g-extitle{color:#FF777C}
+.g-done.on{border-color:rgba(219,33,38,.45);color:#FF777C}
+.offbar,.instbar,.insthint{
+  background:#171D28;border-color:#34343D;color:#E8E8EC;
+}
+.lic{color:#FF777C;background:rgba(219,33,38,.13);border-color:rgba(219,33,38,.32)}
+@media(min-width:700px){
+  .main{padding-top:24px!important}
+  .hero{padding:28px!important}
+}
+@media(max-width:370px){
+  nav.tabs button{font-size:9.5px}
+  nav.tabs button svg{width:21px;height:21px}
+  .brand b{font-size:15px}
+}
+
+
+/* ================= Coach Gado screens: Diary / Progress / Calculator ================= */
+#view-today>h1,#view-progress>h1,#view-calc>h1{
+  margin:5px 2px 17px;
+  font-size:25px;
+  line-height:1.25;
+}
+#view-today>.card:first-of-type{
+  padding:19px;
+  background:linear-gradient(145deg,#20242E,#151922)!important;
+  border-radius:22px!important;
+}
+#view-today .kcal-row{align-items:flex-end;margin-bottom:14px}
+#view-today .kcal-big .num{
+  font-size:clamp(40px,11vw,54px);
+  line-height:1;
+  color:#fff;
+  font-weight:900;
+  letter-spacing:-1.5px;
+}
+#view-today .kcal-big small,#view-today .kcal-of{color:#AEB0BA}
+#view-today .kcal-of .num{font-size:18px;color:#fff;font-weight:800}
+#view-today .bar{
+  height:11px!important;border-radius:99px!important;
+  overflow:hidden;margin:17px 0 10px;
+}
+#view-today .bar>i{border-radius:99px}
+#view-today .left-line{font-size:12px;color:#B9BAC3}
+#view-today .left-line b{color:#fff}
+#view-today .macros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:19px}
+#view-today .macro{
+  background:#111722;border:1px solid rgba(255,255,255,.06);
+  border-radius:14px;padding:12px 10px;min-width:0;
+}
+#view-today .macro>span{font-size:12px;color:#C2C3CA}
+#view-today .macro>b{display:block;font-size:13px;color:#fff;margin:8px 0}
+#view-today .mbar{height:6px;border-radius:20px}
+#view-today .mbar>i{border-radius:20px}
+#view-today .list-head{
+  display:flex;align-items:center;justify-content:space-between;
+  margin:25px 2px 12px;
+}
+#view-today .list-head h2{font-size:18px;margin:0}
+#view-today #itemsCount{
+  color:#FF777C;background:rgba(219,33,38,.12);
+  border:1px solid rgba(219,33,38,.24);
+  border-radius:99px;padding:5px 10px;font-size:11px;
+}
+#view-today .items{display:grid;gap:10px;padding:0;margin:0;list-style:none}
+#view-today .items:empty:after{
+  content:"لسه مفيش وجبات مسجلة النهارده — ابدأ بإضافة أول وجبة";
+  display:block;padding:20px 15px;text-align:center;
+  color:#AEB0BA;background:#151B25;border:1px dashed #41434D;border-radius:16px;
+  font-size:13px;line-height:1.8;
+}
+#view-today #goAdd{width:100%;min-height:52px;font-size:15px;margin-top:14px!important}
+#view-progress .sub{color:#AEB0BA;line-height:1.8;margin:-6px 2px 18px}
+#view-progress .card{margin-bottom:13px}
+#view-progress .row2{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+#view-progress .field{margin-bottom:14px}
+#view-progress .field label,#view-calc .field label{
+  color:#D5D5DA;font-size:12px;font-weight:750;margin-bottom:8px;display:block;
+}
+#view-progress input,#view-calc input,#view-calc select{
+  width:100%;min-height:48px;border-radius:13px!important;padding:12px 13px!important;
+}
+#view-progress #prSave{width:100%;min-height:50px}
+#view-progress .chhead{
+  display:flex;justify-content:space-between;align-items:center;
+  color:#fff;font-weight:800;margin-bottom:12px;
+}
+#view-progress .chd{color:#FF777C;font-size:12px}
+#view-progress .chart{
+  min-height:155px;border-radius:14px;
+  background:linear-gradient(180deg,rgba(219,33,38,.07),transparent 75%),#111722;
+  border:1px solid rgba(255,255,255,.055);padding:10px;
+}
+#view-progress .prlist{display:grid;gap:9px;margin-top:14px}
+#view-progress .prlist>*{
+  background:#1A202B;border:1px solid rgba(255,255,255,.06);
+  border-radius:14px;padding:13px;
+}
+#view-calc>.card{margin-bottom:13px}
+#view-calc .field{margin-bottom:16px}
+#view-calc .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#view-calc .seg{
+  display:flex;gap:6px;padding:4px;background:#101722;
+  border:1px solid #34343D;border-radius:14px;
+}
+#view-calc .seg button{
+  flex:1;min-width:0;padding:10px 6px;border-radius:10px;
+  color:#B9BAC3;font-size:12px;font-weight:750;
+}
+#view-calc .seg button.on{
+  color:#fff;background:var(--red)!important;
+  box-shadow:0 4px 12px rgba(219,33,38,.2);
+}
+#view-calc .res{
+  display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:10px;
+}
+#view-calc .res>div{
+  background:#111722;border:1px solid rgba(255,255,255,.06);
+  border-radius:14px;padding:13px;
+}
+#view-calc .res .lbl{display:block;color:#B9BAC3;font-size:11px;margin-bottom:8px}
+#view-calc .res b{font-size:22px;color:#fff}
+#view-calc .res b small{font-size:10px;color:#AEB0BA;margin-inline-start:4px}
+#view-calc .goalbox{
+  border-radius:16px;padding:15px 16px;margin:10px 0;
+  display:flex;align-items:center;justify-content:space-between;
+}
+#view-calc .goalbox .lbl{color:#E6C2C3;font-size:13px}
+#view-calc .goalbox b{font-size:28px;color:#FF777C}
+#view-calc .res.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+#view-calc .res.three>div{padding:12px 9px}
+#view-calc .res.three b{font-size:21px}
+#view-calc #saveGoal{width:100%;min-height:51px;margin-top:10px!important}
+#view-calc .note{color:#AEB0BA;line-height:1.8;font-size:11px}
+#view-progress #accRow{
+  background:#151B25;border:1px solid rgba(255,255,255,.07);
+  border-radius:14px;padding:10px 12px;margin-bottom:17px;
+}
+@media(max-width:390px){
+  #view-today .macros{gap:6px}
+  #view-today .macro{padding:10px 7px}
+  #view-today .macro>b{font-size:11px}
+  #view-calc .seg button{font-size:10.5px}
+  #view-calc .res.three b{font-size:18px}
 }
 
 </style>
